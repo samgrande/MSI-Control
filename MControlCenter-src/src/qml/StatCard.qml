@@ -1,0 +1,78 @@
+import QtQuick
+import QtQuick.Layouts
+
+Card {
+    id: root
+    property string label: ""
+    property string value: "-"
+    property string unit: ""
+    property real progress: 0
+    property bool accent: false
+    property bool available: true
+
+    opacity: available ? 1 : Theme.dimOpacity
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        Text {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.labelLineHeight
+            verticalAlignment: Text.AlignVCenter
+            text: root.label
+            color: Theme.label
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.labelFontSize
+            font.letterSpacing: Theme.labelLetterSpacing
+            font.capitalization: Font.AllUppercase
+            elide: Text.ElideRight
+        }
+
+        Item { Layout.preferredHeight: Theme.statMarginTop }
+
+        Item {
+            id: valueContainer
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.statFontSize
+
+            Row {
+                id: valueRow
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 0
+                transformOrigin: Item.Left
+                scale: width > valueContainer.width && valueContainer.width > 0
+                       ? valueContainer.width / width
+                       : 1.0
+
+                Text {
+                    id: bigValue
+                    text: root.value
+                    color: Theme.text
+                    font.family: Theme.fontDisplay
+                    font.weight: Font.Black
+                    font.pixelSize: Theme.statFontSize
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: Theme.statFontSize * Theme.statLineHeight
+                }
+                Text {
+                    anchors.baseline: bigValue.baseline
+                    visible: root.unit.length > 0
+                    text: root.unit
+                    color: Theme.label
+                    font.family: Theme.fontMono
+                    font.weight: Font.Normal
+                    font.pixelSize: Theme.statUnitFontSize
+                }
+            }
+        }
+
+        Item { Layout.preferredHeight: Theme.statMarginBottom }
+
+        DotBar {
+            Layout.fillWidth: true
+            progress: root.available ? root.progress : 0
+            accent: root.accent
+        }
+    }
+}

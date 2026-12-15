@@ -1,0 +1,21 @@
+# Build output
+/build/
+/MControlCenter-build/
+/MControlCenter-asan/
+/dist/
+MControlCenter-*-bin/
+*.tar.gz
+*.zip
+
+# Local editor / tooling files
+AGENTS.md
+*.bak
+*.bak-*
+*.user
+.DS_Store
+__pycache__/
+*.pyc
+
+# Qt / CMake generated files outside the build directory
+CMakeCache.txt
+CMakeFiles/

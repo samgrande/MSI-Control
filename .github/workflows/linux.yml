@@ -1,0 +1,42 @@
+name: Build (Linux)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake \
+            qt6-base-dev qt6-declarative-dev qt6-tools-dev \
+            qml6-module-qtquick qml6-module-qtquick-controls \
+            qml6-module-qtquick-layouts qml6-module-qtquick-window
+
+      - name: Configure
+        run: cmake -S MControlCenter-src -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel "$(nproc)"
+
+      - name: Render reference pages
+        run: |
+          mkdir -p artifacts
+          for tab in 0 1 2 3 4; do
+            QT_QPA_PLATFORM=offscreen \
+            MCC_SCREENSHOT="artifacts/page-$tab.png" \
+            MCC_SCREENSHOT_TAB="$tab" \
+            MCC_SCREENSHOT_SIZE=1200x760 \
+            ./build/mcontrolcenter
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: artifacts

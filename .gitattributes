@@ -1,0 +1,7 @@
+* text=auto
+
+*.png binary
+*.ttf binary
+*.ico binary
+*.ps1 text eol=crlf
+*.sh text eol=lf
