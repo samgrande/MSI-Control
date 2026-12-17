@@ -68,6 +68,11 @@ qt_add_executable(mcontrolcenter
     ${PROJECT_SOURCES}
 )
 
+if(WIN32)
+    enable_language(RC)
+    target_sources(mcontrolcenter PRIVATE src/mcontrolcenter.rc)
+endif()
+
 qt_add_translations(mcontrolcenter
     TS_FILES ${TS_FILES}
     LUPDATE_OPTIONS
