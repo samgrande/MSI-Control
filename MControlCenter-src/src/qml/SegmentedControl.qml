@@ -11,6 +11,16 @@ Rectangle {
     // row, so wrapping is the default; controls that must stay on one line opt
     // out and shrink their label instead.
     property bool allowWrap: true
+    // K1: controls that must stay on one line can pin their horizontal padding
+    // and size themselves to their content.
+    property int horizontalPadding: Theme.segItemPadH
+    // K1: segments keep their content width instead of sharing the row equally.
+    property bool contentSized: false
+    // B1: disabled rows render the current choice as muted text in a 1px
+    // #333 outline instead of a filled pill.
+    property bool disabledOutline: false
+    // K3: keep the selected pill white even while the control is disabled.
+    property bool preserveSelection: false
     signal activated(int index)
 
     readonly property Item activePill: currentIndex >= 0 && currentIndex < pillRepeater.count
@@ -66,8 +76,13 @@ Rectangle {
         return size >= Theme.bodyFontSize ? metricsRegular : metricsCompact
     }
 
+    function compactPadH() {
+        return horizontalPadding === Theme.segItemPadH ? Theme.segCompactItemPadH
+                                                       : horizontalPadding
+    }
+
     function padHFor(size) {
-        return size >= Theme.bodyFontSize ? Theme.segItemPadH : Theme.segCompactItemPadH
+        return size >= Theme.bodyFontSize ? horizontalPadding : compactPadH()
     }
 
     function contentWidth(text, size, padH) {
@@ -177,33 +192,49 @@ Rectangle {
         }
 
         let size = Theme.bodyFontSize
-        let padH = Theme.segItemPadH
+        let padH = horizontalPadding
         let grid = false
+
+        if (contentSized) {
+            if (width > 0 && width < naturalWidth(Theme.bodyFontSize, horizontalPadding)) {
+                size = Theme.segCompactFontSize
+                padH = compactPadH()
+            }
+            fontTier = size
+            itemPadH = padH
+            gridMode = false
+            const widths = []
+            for (let i = 0; i < items.length; ++i)
+                widths.push(contentWidth(items[i], size, padH))
+            shares = widths
+            pillLines = 1
+            refreshing = false
+            return
+        }
 
         // Keep the reference layout for as long as the labels fit the row.
         // Below that, step down to the compact label, and if even the longest
         // words no longer fit their share, fall back to a 2x2 grid. Controls
         // that allow wrapping use the taller, wrapped pill instead of
         // shrinking; controls that must not wrap shrink straight away.
-        if (width > 0 && width < naturalWidth(Theme.bodyFontSize, Theme.segItemPadH)) {
-            const naturalCompact = naturalWidth(Theme.segCompactFontSize,
-                                                Theme.segCompactItemPadH)
-            const minRegular = minTotalWidth(Theme.bodyFontSize, Theme.segItemPadH)
-            const minCompact = minTotalWidth(Theme.segCompactFontSize,
-                                             Theme.segCompactItemPadH)
+        if (width > 0 && width < naturalWidth(Theme.bodyFontSize, horizontalPadding)) {
+            const compactPad = compactPadH()
+            const naturalCompact = naturalWidth(Theme.segCompactFontSize, compactPad)
+            const minRegular = minTotalWidth(Theme.bodyFontSize, horizontalPadding)
+            const minCompact = minTotalWidth(Theme.segCompactFontSize, compactPad)
 
             if (!allowWrap) {
                 size = Theme.segCompactFontSize
-                padH = Theme.segCompactItemPadH
+                padH = compactPad
                 grid = width < naturalCompact
             } else if (width < minRegular) {
                 if (width >= minCompact) {
                     size = Theme.segCompactFontSize
-                    padH = Theme.segCompactItemPadH
+                    padH = compactPad
                 } else {
                     grid = true
                     size = Theme.segCompactFontSize
-                    padH = Theme.segCompactItemPadH
+                    padH = compactPad
                 }
             }
         }
@@ -249,6 +280,8 @@ Rectangle {
     }
     onItemsChanged: refresh()
     onAllowWrapChanged: refresh()
+    onHorizontalPaddingChanged: refresh()
+    onContentSizedChanged: refresh()
     Component.onCompleted: refresh()
 
     Timer {
@@ -302,9 +335,9 @@ Rectangle {
     color: Theme.bg
     border.width: Theme.cardBorderWidth
     border.color: Theme.segmentedBorder
-    opacity: enabled ? 1 : Theme.dimOpacity
+    opacity: (enabled || disabledOutline || preserveSelection) ? 1 : Theme.dimOpacity
 
-    implicitWidth: naturalWidth(Theme.bodyFontSize, Theme.segItemPadH)
+    implicitWidth: naturalWidth(Theme.bodyFontSize, horizontalPadding)
     implicitHeight: rowCount * pillHeight + Math.max(0, rowCount - 1) * Theme.segGap
                     + 2 * (Theme.segPad + Theme.cardBorderWidth)
 
@@ -312,21 +345,15 @@ Rectangle {
 
     Rectangle {
         id: activeIndicator
-        visible: root.activePill !== null
+        visible: root.activePill !== null && !root.disabledOutline
         x: root.pillPosX(root.indicatorIndex)
         y: root.pillY(root.indicatorIndex)
         width: root.pillPosWidth(root.indicatorIndex)
         height: root.pillHeight
         radius: Theme.pillRadius
-        color: {
-            if (!root.activePill || !root.enabled)
-                return Theme.text
-            if (root.activePill.pressed)
-                return Theme.primaryPressed
-            if (root.activePill.hovered)
-                return Theme.primaryHover
-            return Theme.text
-        }
+        // G5: selected is always a white pill with black text; hover/press
+        // must never make it look like an unselected hovered item.
+        color: Theme.text
         z: 1
 
         Behavior on x { enabled: !root.resizing; NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
@@ -359,8 +386,10 @@ Rectangle {
                    : (pressed && root.enabled
                       ? Theme.pressedSurface
                       : (hovered && root.enabled ? Theme.hoverSurface : "transparent"))
+            border.width: root.disabledOutline && isActive ? 1 : 0
+            border.color: Theme.disabledOutlineColor
 
-            Behavior on color { ColorAnimation { duration: Theme.animDuration } }
+            Behavior on color { ColorAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
 
             Text {
                 id: pillLabel
@@ -369,17 +398,24 @@ Rectangle {
                 text: pill.modelData
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: root.allowWrap || root.gridMode ? Text.WordWrap : Text.NoWrap
-                elide: root.allowWrap || root.gridMode ? Text.ElideNone : Text.ElideRight
-                color: pill.isActive
-                       ? Theme.selectedText
-                       : (pill.hovered && root.enabled ? Theme.text : Theme.muted)
+                elide: root.allowWrap || root.gridMode || root.contentSized ? Text.ElideNone
+                                                                             : Text.ElideRight
+                color: {
+                    if (root.disabledOutline)
+                        return pill.isActive ? Theme.muted : Theme.disabledText
+                    if (pill.isActive)
+                        return Theme.selectedText
+                    if (!root.enabled)
+                        return Theme.disabledText
+                    return pill.hovered ? Theme.text : Theme.muted
+                }
                 font.family: pill.isActive ? Theme.fontBodyMedium : Theme.fontBody
                 font.weight: pill.isActive ? Font.Medium : Font.Normal
                 font.pixelSize: root.fontTier
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Theme.bodyLineHeight
 
-                Behavior on color { ColorAnimation { duration: Theme.animDuration } }
+                Behavior on color { ColorAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
             }
 
             MouseArea {

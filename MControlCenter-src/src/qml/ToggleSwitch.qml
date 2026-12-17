@@ -17,7 +17,8 @@ Rectangle {
     color: !enabled
            ? (checked ? Theme.accent : Theme.toggleOffBg)
            : checked
-             ? (pressed ? Theme.toggleAccentPressed : (hovered ? Theme.toggleAccentHover : Theme.accent))
+             ? (pressed ? Theme.toggleAccentPressed
+                        : (hovered ? Theme.toggleAccentHover : Theme.accent))
              : (pressed ? Theme.pressedSurface : (hovered ? Theme.hoverSurface : Theme.toggleOffBg))
     border.width: Theme.cardBorderWidth
     border.color: checked
@@ -25,8 +26,8 @@ Rectangle {
                   : (hovered && enabled ? Theme.toggleHoverBorder : Theme.controlBorder)
     opacity: enabled ? 1 : Theme.dimOpacity
 
-    Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-    Behavior on border.color { ColorAnimation { duration: Theme.animDuration } }
+    Behavior on color { ColorAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
+    Behavior on border.color { ColorAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
 
     FocusRing { active: root.activeFocus }
 
@@ -43,8 +44,8 @@ Rectangle {
         scale: root.pressed && root.enabled ? 0.92 : 1.0
 
         Behavior on x { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: Theme.animDuration } }
-        Behavior on scale { NumberAnimation { duration: Theme.animDuration } }
+        Behavior on color { ColorAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
     }
 
     Keys.onSpacePressed: (event) => {

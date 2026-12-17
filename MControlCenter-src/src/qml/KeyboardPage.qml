@@ -11,12 +11,12 @@ PageScroll {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.fillHeight: true
+        Layout.alignment: Qt.AlignTop
         spacing: Theme.gridGap
 
         Card {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignTop
             Layout.minimumWidth: 0
             Layout.preferredWidth: Theme.keyboardLeftWeight
 
@@ -66,38 +66,62 @@ PageScroll {
                         text: "Mode"
                     }
                     Item { Layout.fillWidth: true }
+                    // K1: single-line items with 16px horizontal padding and
+                    // content-sized width. K3: selected pill stays white; the
+                    // control is disabled while the backlight is OFF.
                     SegmentedControl {
                         Layout.alignment: Qt.AlignVCenter
-                        // The reference renders this pill with "Always on" on two
-                        // lines; keep that instead of eliding it.
-                        allowWrap: true
+                        allowWrap: false
+                        horizontalPadding: 16
+                        contentSized: true
+                        preserveSelection: true
                         items: ["Always on", "Auto off"]
                         currentIndex: mcc.keyboardBacklightMode
                         enabled: mcc.keyboardBacklightModeSupported
+                                 && mcc.keyboardBrightness > 0
                         onActivated: (index) => mcc.setKeyboardBacklightMode(index)
                     }
                 }
 
-                Divider { Layout.fillWidth: true }
+                // K3: explain why Mode is disabled when the backlight is off.
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: -Theme.keyboardCardGap + Theme.kbModeMessageGap
+                    visible: mcc.keyboardBacklightModeSupported
+                             && mcc.keyboardBrightness === 0
+                    text: "Turn on the backlight to change mode"
+                    color: Theme.label
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.labelFontSize
+                    font.letterSpacing: Theme.sublabelLetterSpacing
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: Theme.labelLineHeight
+                    Layout.preferredHeight: Theme.labelLineHeight
+                    wrapMode: Text.WordWrap
+                }
 
+                Divider {
+                    Layout.fillWidth: true
+                    visible: !mcc.keyboardBacklightSupported
+                }
+
+                // K4: the old brightness note was redundant; only the
+                // unsupported-device guidance remains.
                 SubLabel {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.rsMarginTop
-                    text: mcc.keyboardBacklightSupported
-                          ? "Keyboard brightness is controlled by the embedded controller."
-                          : "Keyboard backlight control is not available on this device."
+                    visible: !mcc.keyboardBacklightSupported
+                    text: "Keyboard backlight control is not available on this device."
                     color: Theme.label
                     font.pixelSize: Theme.kbNoteFontSize
                     wrapMode: Text.WordWrap
                 }
-
-                Item { Layout.fillHeight: true }
             }
         }
 
         Card {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignTop
             Layout.minimumWidth: 0
             Layout.preferredWidth: Theme.keyboardRightWeight
 
@@ -149,8 +173,6 @@ PageScroll {
                     Layout.topMargin: Theme.rsMarginTop
                     text: mcc.ecBuild.length > 0 ? mcc.ecBuild : "-"
                 }
-
-                Item { Layout.fillHeight: true }
             }
         }
     }

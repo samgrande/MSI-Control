@@ -5,6 +5,8 @@ Item {
     id: root
     property real progress: 0
     property bool accent: false
+    // O4: optional 2px vertical tick (0..1), e.g. the battery charge limit.
+    property real marker: -1
 
     readonly property real clampedProgress: Math.max(0, Math.min(1, progress))
     readonly property int stepWidth: Theme.dotWidth + Theme.dotGap
@@ -57,5 +59,15 @@ Item {
                 }
             }
         }
+    }
+
+    Rectangle {
+        visible: root.marker >= 0 && root.marker <= 1
+        width: Theme.barMarkerWidth
+        height: root.height
+        x: Math.max(0, Math.min(Math.max(0, root.width - width),
+                                Math.round(root.width * root.marker) - width / 2))
+        color: Theme.text
+        z: 3
     }
 }

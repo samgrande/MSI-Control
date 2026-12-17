@@ -11,7 +11,7 @@ Rectangle {
     border.color: Theme.windowBorder
 
     // .ch { padding: 9px 14px; font: 11px mono; gap: 8px }
-    implicitWidth: dot.x + dot.width + Theme.chipGap + text.implicitWidth + Theme.chipPadH
+    implicitWidth: dot.x + dot.width + Theme.chipGap + statusLabel.implicitWidth + Theme.chipPadH
     implicitHeight: Theme.chipPadV * 2 + Theme.labelLineHeight + border.width * 2
 
     Rectangle {
@@ -21,11 +21,14 @@ Rectangle {
         width: Theme.dotSize
         height: Theme.dotSize
         radius: Theme.dotSize / 2
-        color: root.offline ? Theme.accent : Theme.text
+        // G4: connected = solid white dot; disconnected = hollow red dot.
+        color: root.offline ? "transparent" : Theme.text
+        border.width: root.offline ? 1 : 0
+        border.color: Theme.accent
     }
 
     Text {
-        id: text
+        id: statusLabel
         x: dot.x + dot.width + Theme.chipGap
         anchors.verticalCenter: parent.verticalCenter
         text: root.text

@@ -19,6 +19,7 @@ ApplicationWindow {
     readonly property var pageEyebrows: ["LIVE / REALTIME", "CHARGE / POWER", "CURVE / EC", "BACKLIGHT / INPUT", "MSI CONTROL CENTER"]
 
     onClosing: mcc.quitApp()
+    onCurrentTabChanged: pageFadeAnim.restart()
 
     Connections {
         target: mcc
@@ -111,7 +112,10 @@ ApplicationWindow {
 
                     StatusChip {
                         Layout.fillWidth: true
-                        text: mcc.statusText.length > 0 ? mcc.statusText : "MSI-EC"
+                        // G4: offline chip reads NO EC with a hollow red dot.
+                        text: mcc.ecOffline
+                              ? "NO EC"
+                              : (mcc.statusText.length > 0 ? mcc.statusText : "MSI-EC")
                         offline: mcc.ecOffline
                     }
                 }
@@ -120,65 +124,80 @@ ApplicationWindow {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.maximumWidth: Number.POSITIVE_INFINITY
                 Layout.topMargin: Theme.mainPadV
                 Layout.bottomMargin: Theme.mainPadV
                 Layout.leftMargin: Theme.mainPadH
                 Layout.rightMargin: Theme.mainPadH
-                spacing: Theme.mainGap
+                spacing: 0
 
+                // G1: the content column is capped at 1400px and left aligned.
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Theme.headerGap
-
-                    Text {
-                        Layout.topMargin: Theme.headerTopMargin
-                        text: window.pageEyebrows[window.currentTab]
-                        color: Theme.label
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.labelFontSize
-                        font.letterSpacing: Theme.labelLetterSpacing
-                    }
-
-                    Text {
-                        text: window.navLabels[window.currentTab]
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.weight: Font.Black
-                        font.pixelSize: Theme.headingFontSize
-                        font.letterSpacing: Theme.headingLetterSpacing
-                    }
-                }
-
-                StackLayout {
-                    Layout.fillWidth: true
                     Layout.fillHeight: true
-                    currentIndex: window.currentTab
-                    enabled: !mcc.ecOffline
-                    opacity: mcc.ecOffline ? Theme.dimOpacity : 1
+                    Layout.maximumWidth: Theme.contentMaxWidth
+                    Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                    spacing: Theme.mainGap
 
-                    OverviewPage {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
+                        spacing: Theme.headerGap
+
+                        Text {
+                            Layout.topMargin: Theme.headerTopMargin
+                            text: window.pageEyebrows[window.currentTab]
+                            color: Theme.label
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.labelFontSize
+                            font.letterSpacing: Theme.labelLetterSpacing
+                        }
+
+                        Text {
+                            text: window.navLabels[window.currentTab]
+                            color: Theme.text
+                            font.family: Theme.fontDisplay
+                            font.weight: Font.Black
+                            font.pixelSize: Theme.headingFontSize
+                            font.letterSpacing: Theme.headingLetterSpacing
+                        }
                     }
 
-                    BatteryPage {
+                    Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                    }
+                        opacity: mcc.ecOffline ? Theme.dimOpacity : 1
 
-                    FanPage {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                    }
+                        StackLayout {
+                            id: pageStack
+                            anchors.fill: parent
+                            currentIndex: window.currentTab
+                            enabled: !mcc.ecOffline
 
-                    KeyboardPage {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                    }
+                            OverviewPage {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
 
-                    AboutPage {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
+                            BatteryPage {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+
+                            FanPage {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+
+                            KeyboardPage {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+
+                            AboutPage {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                            }
+                        }
                     }
                 }
             }
@@ -207,6 +226,16 @@ ApplicationWindow {
             font.family: Theme.fontBody
             font.pixelSize: Theme.bodyFontSize
         }
+    }
+
+    NumberAnimation {
+        id: pageFadeAnim
+        target: pageStack
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: Theme.pageFadeDuration
+        easing.type: Easing.OutCubic
     }
 
     Timer {

@@ -11,6 +11,7 @@ PageScroll {
 
     RowLayout {
         Layout.fillWidth: true
+        Layout.alignment: Qt.AlignTop
         spacing: Theme.gridGap
 
         StatCard {
@@ -19,7 +20,7 @@ PageScroll {
             Layout.minimumWidth: Theme.statCardMinWidth
             label: "BATTERY CHARGE"
             value: mcc.batteryCharge < 0 ? "-" : String(mcc.batteryCharge)
-            unit: mcc.batteryCharge < 0 ? "" : " %"
+            unit: mcc.batteryCharge < 0 ? "" : "%"
             progress: mcc.batteryCharge < 0 ? 0 : mcc.batteryCharge / Theme.percentMax
         }
 
@@ -29,7 +30,7 @@ PageScroll {
             Layout.minimumWidth: Theme.statCardMinWidth
             label: "CHARGE LIMIT"
             value: mcc.batteryThresholdSupported ? String(mcc.batteryThreshold) : "-"
-            unit: mcc.batteryThresholdSupported ? " %" : ""
+            unit: mcc.batteryThresholdSupported ? "%" : ""
             progress: mcc.batteryThresholdSupported ? mcc.batteryThreshold / Theme.percentMax : 0
             available: mcc.batteryThresholdSupported
         }
@@ -37,6 +38,7 @@ PageScroll {
 
     Card {
         Layout.fillWidth: true
+        Layout.alignment: Qt.AlignTop
 
         ColumnLayout {
             anchors.fill: parent
@@ -66,8 +68,9 @@ PageScroll {
                     from: 50
                     to: 100
                     step: 5
-                    suffix: " %"
-                    enabled: mcc.batteryThresholdSupported
+                    suffix: "%"
+                    // B4: the stepper only edits a Custom limit.
+                    enabled: mcc.batteryThresholdSupported && mcc.batteryPreset === 3
                     onEdited: (v) => mcc.applyBatteryThreshold(v)
                 }
             }
@@ -87,7 +90,7 @@ PageScroll {
 
     Card {
         Layout.fillWidth: true
-        Layout.fillHeight: true
+        Layout.alignment: Qt.AlignTop
         headerGap: Theme.autoProfilesGap
         title: "Automatic profiles"
 
@@ -122,6 +125,7 @@ PageScroll {
                         items: ["Performance", "Balanced", "Silent", "Super battery"]
                         currentIndex: mcc.userModeOnBattery
                         enabled: mcc.autoAcDcEnabled
+                        disabledOutline: true
                         onActivated: (index) => mcc.setUserModeOnBattery(index)
                     }
                 }
@@ -147,12 +151,27 @@ PageScroll {
                         items: ["Performance", "Balanced", "Silent", "Super battery"]
                         currentIndex: mcc.userModeOnCharger
                         enabled: mcc.autoAcDcEnabled
+                        disabledOutline: true
                         onActivated: (index) => mcc.setUserModeOnCharger(index)
                     }
                 }
             }
 
-            Item { Layout.fillHeight: true }
+            // B5: only shown while at least one automatic profile source is on.
+            Text {
+                Layout.fillWidth: true
+                visible: mcc.autoAcDcEnabled || mcc.autoPpdEnabled
+                text: "PROFILES SWITCH AUTOMATICALLY WHEN THE CHARGER IS CONNECTED OR REMOVED"
+                color: Theme.label
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.labelFontSize
+                font.letterSpacing: Theme.sublabelLetterSpacing
+                lineHeightMode: Text.FixedHeight
+                lineHeight: Theme.labelLineHeight
+                Layout.preferredHeight: Theme.labelLineHeight
+                wrapMode: Text.NoWrap
+                elide: Text.ElideRight
+            }
         }
     }
 }

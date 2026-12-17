@@ -5,8 +5,10 @@ PageScroll {
     id: root
     spacing: Theme.mainGap
 
-    readonly property bool gpuHotter: mcc.gpuTempAvailable && mcc.gpuTemp > mcc.cpuTemp
-    readonly property bool cpuHottest: mcc.cpuTemp > 0 && !gpuHotter
+    // O1: temperature bars turn red only at >= 80 C.
+    readonly property bool cpuHot: mcc.cpuTemp >= Theme.warnTemp
+    readonly property bool gpuHot: mcc.gpuTempAvailable && mcc.gpuTemp > 0
+                                   && mcc.gpuTemp >= Theme.warnTemp
     readonly property int statCount: 3 + (mcc.gpuTempAvailable ? 1 : 0)
                                      + (mcc.gpuFanAvailable ? 1 : 0)
     readonly property int statColumns: Math.max(1, Math.min(
@@ -15,6 +17,7 @@ PageScroll {
 
     GridLayout {
         Layout.fillWidth: true
+        Layout.alignment: Qt.AlignTop
         columns: root.statColumns
         rowSpacing: Theme.gridGap
         columnSpacing: Theme.gridGap
@@ -25,9 +28,9 @@ PageScroll {
             Layout.minimumWidth: Theme.statCardMinWidth
             label: "CPU TEMP"
             value: mcc.cpuTemp < 0 ? "-" : String(mcc.cpuTemp)
-            unit: mcc.cpuTemp < 0 ? "" : " °C"
+            unit: mcc.cpuTemp < 0 ? "" : "°C"
             progress: mcc.cpuTemp < 0 ? 0 : mcc.cpuTemp / Theme.tempMaxC
-            accent: root.cpuHottest
+            accent: root.cpuHot
         }
 
         StatCard {
@@ -37,9 +40,9 @@ PageScroll {
             visible: mcc.gpuTempAvailable
             label: "GPU TEMP"
             value: !mcc.gpuTempAvailable ? "-" : (mcc.gpuTemp === 0 ? "OFF" : String(mcc.gpuTemp))
-            unit: (!mcc.gpuTempAvailable || mcc.gpuTemp <= 0) ? "" : " °C"
+            unit: (!mcc.gpuTempAvailable || mcc.gpuTemp <= 0) ? "" : "°C"
             progress: (!mcc.gpuTempAvailable || mcc.gpuTemp <= 0) ? 0 : mcc.gpuTemp / Theme.tempMaxC
-            accent: root.gpuHotter
+            accent: root.gpuHot
         }
 
         StatCard {
@@ -69,19 +72,22 @@ PageScroll {
             Layout.minimumWidth: Theme.statCardMinWidth
             label: "BATTERY"
             value: mcc.batteryCharge < 0 ? "-" : String(mcc.batteryCharge)
-            unit: mcc.batteryCharge < 0 ? "" : " %"
+            unit: mcc.batteryCharge < 0 ? "" : "%"
             progress: mcc.batteryCharge < 0 ? 0 : mcc.batteryCharge / Theme.percentMax
+            marker: mcc.batteryThresholdSupported
+                    ? mcc.batteryThreshold / Theme.percentMax
+                    : -1
         }
     }
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.fillHeight: true
+        Layout.alignment: Qt.AlignTop
         spacing: Theme.gridGap
 
         Card {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: Theme.overviewLeftWeight
 
             ColumnLayout {
@@ -107,6 +113,7 @@ PageScroll {
                     spacing: Theme.rowGap
 
                     SectionLabel {
+                        Layout.alignment: Qt.AlignBaseline
                         text: "Fan mode"
                     }
 
@@ -114,6 +121,7 @@ PageScroll {
 
                     Text {
                         Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignBaseline
                         horizontalAlignment: Text.AlignRight
                         text: mcc.fanModeText
                         color: Theme.text
@@ -140,11 +148,11 @@ PageScroll {
                     onToggled: (value) => mcc.setCoolerBoost(value)
                 }
 
-                Item { Layout.fillHeight: true }
-
+                // O2: footnote sits directly below Cooler Boost (20px gap from
+                // the card column spacing), not pushed to the card bottom.
                 Text {
                     Layout.fillWidth: true
-                    Layout.bottomMargin: 0
+                    Layout.topMargin: 0
                     text: "PROFILE CHANGES APPLY TO THE EC IMMEDIATELY"
                     color: Theme.label
                     font.family: Theme.fontMono
@@ -160,7 +168,7 @@ PageScroll {
 
         Card {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignTop
             Layout.preferredWidth: Theme.overviewRightWeight
 
             ColumnLayout {
@@ -198,9 +206,12 @@ PageScroll {
                     checked: mcc.fnSuperSwap
                     onToggled: (value) => mcc.setFnSuperSwap(value)
                 }
-
-                Item { Layout.fillHeight: true }
             }
         }
+    }
+
+    ThermalHistory {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignTop
     }
 }

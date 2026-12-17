@@ -9,6 +9,7 @@ Card {
     property real progress: 0
     property bool accent: false
     property bool available: true
+    property real marker: -1
 
     opacity: available ? 1 : Theme.dimOpacity
 
@@ -73,6 +74,7 @@ Card {
             Layout.fillWidth: true
             progress: root.available ? root.progress : 0
             accent: root.accent
+            marker: root.marker
         }
     }
 }

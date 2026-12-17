@@ -26,6 +26,8 @@
         <file>SubLabel.qml</file>
         <file>ComponentGallery.qml</file>
         <file>ToggleRow.qml</file>
+        <file>ThermalHistory.qml</file>
+        <file>SelectableValue.qml</file>
         <file>fonts/Doto-Black.ttf</file>
         <file>fonts/SpaceGrotesk-Regular.ttf</file>
         <file>fonts/SpaceGrotesk-Medium.ttf</file>

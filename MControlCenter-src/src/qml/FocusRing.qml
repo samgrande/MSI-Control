@@ -17,5 +17,5 @@ Rectangle {
     visible: opacity > 0
     z: 10
 
-    Behavior on opacity { NumberAnimation { duration: Theme.animDuration } }
+    Behavior on opacity { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }
 }

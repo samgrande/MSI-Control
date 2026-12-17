@@ -18,7 +18,8 @@ QtObject {
         source: "fonts/SpaceMono-Regular.ttf"
     }
 
-    readonly property string fontDisplay: _dotoLoader.status === FontLoader.Ready ? _dotoLoader.name : "monospace"
+    readonly property bool displayFontReady: _dotoLoader.status === FontLoader.Ready
+    readonly property string fontDisplay: displayFontReady ? _dotoLoader.name : "monospace"
     readonly property string fontBody: _groteskRegularLoader.status === FontLoader.Ready ? _groteskRegularLoader.name : "sans-serif"
     readonly property string fontBodyMedium: _groteskMediumLoader.status === FontLoader.Ready ? _groteskMediumLoader.name : fontBody
     readonly property string fontMono: _monoLoader.status === FontLoader.Ready ? _monoLoader.name : "monospace"
@@ -37,21 +38,67 @@ QtObject {
     readonly property color toggleHoverBorder: "#444444"
     readonly property color toggleAccentHover: "#e52b33"
     readonly property color toggleAccentPressed: "#b8141b"
-    readonly property color hoverSurface: "#161616"
+    readonly property color hoverSurface: "#141414"
     readonly property color pressedSurface: "#222222"
     readonly property color primaryHover: "#e6e6e6"
     readonly property color primaryPressed: "#cccccc"
     readonly property color focusRingColor: "#ffffff"
     readonly property int focusRingWidth: 2
-    readonly property int focusRingOffset: 3
+    readonly property int focusRingOffset: 2
     readonly property color navDotOff: "#333333"
     readonly property color chipText: "#aaaaaa"
     readonly property color text: "#ffffff"
     readonly property color muted: "#8d8d8d"
-    readonly property color label: "#777777"
+    readonly property color label: "#8a8a8a"
+    readonly property color disabledText: "#555555"
+    readonly property color hairline: "#1a1a1a"
     readonly property color accent: "#d71921"
     readonly property color selectedText: "#000000"
     readonly property real dimOpacity: 0.4
+    // G5/G6 tokens
+    readonly property int warnTemp: 80
+    readonly property color tickColor: "#333333"
+    readonly property color disabledOutlineColor: "#333333"
+    readonly property int contentMaxWidth: 1400
+    readonly property int pageFadeDuration: 120
+    readonly property int noteFontSize: 11
+    readonly property int noteLineHeight: 16
+    readonly property color historyGrid: "#161616"
+    readonly property color historyCpu: "#ffffff"
+    readonly property color historyGpu: "#8d8d8d"
+    readonly property int historyHeight: 180
+    readonly property int historyDot: 2
+    readonly property int historyGridStep: 6
+    readonly property int historySamples: 60
+    readonly property int historyMinTemp: 30
+    readonly property int historyMaxTemp: 100
+    // Slider / chip tokens
+    readonly property int fanSliderTrackMinHeight: 220
+    readonly property int fanSliderTrackMaxHeight: 420
+    readonly property int fanSliderLabelGap: 12
+    readonly property int fanSliderEndPad: 10
+    readonly property int fanGridLabelWidth: 36
+    readonly property int fanTempChipPadH: 6
+    readonly property int fanTempChipGap: 4
+    readonly property int fanTempButtonSize: 16
+    readonly property real fanReadOnlyOpacity: 0.5
+    readonly property int kbSliderTickWidth: 2
+    readonly property int kbSliderTickHeight: 4
+    readonly property int kbSliderTickGap: 4
+    readonly property int kbModeMessageGap: 8
+    readonly property int stepperButtonSize: 40
+    readonly property int stepperIconSize: 12
+    readonly property real stepperIconStroke: 1.5
+    readonly property int aboutCopyFade: 120
+    readonly property int copyFeedbackMs: 1200
+    readonly property int spinDuration: 120
+    readonly property int refreshSpinMs: 120
+    readonly property int spinnerSize: 14
+    readonly property real spinnerStroke: 1.5
+    readonly property int spinnerRotationMs: 480
+    readonly property int barMarkerWidth: 2
+    readonly property int cardMinGap: 20
+    readonly property int overviewFootnoteGap: 20
 
     // Radii
     readonly property int windowRadius: 28
@@ -119,9 +166,6 @@ QtObject {
     // CSS line box for Space Mono at labelFontSize
     readonly property int labelLineHeight: 16
     readonly property real sublabelLetterSpacing: 0.5
-    readonly property int noteFontSize: 10
-    // CSS line box for Space Mono at noteFontSize
-    readonly property int noteLineHeight: 15
     readonly property int bodyFontSize: 14
     // CSS line box for Space Grotesk at bodyFontSize (used for control heights)
     readonly property int bodyLineHeight: 18
@@ -208,7 +252,7 @@ QtObject {
 
     readonly property int aboutGap: 22
     readonly property int aboutRowGap: 40
-    readonly property int aboutLabelWidth: 120
+    readonly property int aboutLabelWidth: 140
     readonly property int aboutValueFontSize: 14
     readonly property int aboutValueLineHeight: 21
 

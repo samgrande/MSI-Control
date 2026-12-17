@@ -39,7 +39,10 @@ Flickable {
     ColumnLayout {
         id: pageColumn
         width: root.width
-        height: Math.max(root.height, implicitHeight)
+        // Cards are content-sized and top aligned. Packing the column to its
+        // implicit height keeps Qt from spreading extra viewport height into
+        // the gaps between cards on tall windows.
+        height: implicitHeight
         spacing: root.spacing
     }
 

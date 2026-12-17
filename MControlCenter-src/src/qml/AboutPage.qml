@@ -5,115 +5,161 @@ PageScroll {
     id: root
     spacing: Theme.mainGap
 
+    property bool refreshing: false
+    property bool copied: false
+
+    function copyVersions() {
+        clipboard.text = "App version: " + mcc.appVersion + "\n"
+                         + "EC version: " + (mcc.ecVersion.length > 0 ? mcc.ecVersion : "-") + "\n"
+                         + "EC build: " + (mcc.ecBuild.length > 0 ? mcc.ecBuild : "-") + "\n"
+                         + "Backend: " + mcc.statusText
+        clipboard.selectAll()
+        clipboard.copy()
+        root.copied = true
+        copyTimer.restart()
+    }
+
     Card {
         Layout.fillWidth: true
-        Layout.fillHeight: true
+        Layout.alignment: Qt.AlignTop
 
         ColumnLayout {
             anchors.fill: parent
             spacing: Theme.aboutGap
 
-            Text {
+            // A1: headline to subtitle is exactly 8px.
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: "A focused hardware controller for MSI laptops."
-                color: Theme.text
-                font.family: Theme.fontBodyMedium
-                font.weight: Font.Medium
-                font.pixelSize: Theme.aboutTitleFontSize
-                wrapMode: Text.WordWrap
-            }
+                spacing: 8
 
-            Text {
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.rsMarginTop
-                text: "The interface is built with Qt Quick / QML on top of the existing MSI-EC backend."
-                color: Theme.label
-                font.family: Theme.fontBody
-                font.pixelSize: Theme.aboutSubFontSize
-                font.letterSpacing: Theme.sublabelLetterSpacing
-                wrapMode: Text.WordWrap
+                Text {
+                    Layout.fillWidth: true
+                    text: "A focused hardware controller for MSI laptops."
+                    color: Theme.text
+                    font.family: Theme.fontBodyMedium
+                    font.weight: Font.Medium
+                    font.pixelSize: Theme.aboutTitleFontSize
+                    wrapMode: Text.WordWrap
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "The interface is built with Qt Quick / QML on top of the existing MSI-EC backend."
+                    color: Theme.label
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.aboutSubFontSize
+                    font.letterSpacing: Theme.sublabelLetterSpacing
+                    wrapMode: Text.WordWrap
+                }
             }
 
             Divider { Layout.fillWidth: true }
 
-            ColumnLayout {
+            Item {
+                id: versionBlock
                 Layout.fillWidth: true
-                spacing: Theme.aboutGap
+                Layout.preferredHeight: versionColumn.implicitHeight
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.aboutRowGap
-                    SectionLabel {
-                        Layout.preferredWidth: Theme.aboutLabelWidth
-                        text: "App version"
+                ColumnLayout {
+                    id: versionColumn
+                    width: parent.width
+                    spacing: Theme.aboutGap
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.aboutRowGap
+                        SectionLabel {
+                            Layout.preferredWidth: Theme.aboutLabelWidth
+                            text: "App version"
+                        }
+                        SelectableValue {
+                            value: mcc.appVersion
+                        }
+                        Item { Layout.fillWidth: true }
                     }
-                    Text {
-                        Layout.preferredHeight: Theme.aboutValueLineHeight
-                        verticalAlignment: Text.AlignVCenter
-                        text: mcc.appVersion
-                        color: Theme.text
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.aboutValueFontSize
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.aboutRowGap
+                        SectionLabel {
+                            Layout.preferredWidth: Theme.aboutLabelWidth
+                            text: "EC version"
+                        }
+                        SelectableValue {
+                            value: mcc.ecVersion.length > 0 ? mcc.ecVersion : "-"
+                        }
+                        Item { Layout.fillWidth: true }
                     }
-                    Item { Layout.fillWidth: true }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.aboutRowGap
+                        SectionLabel {
+                            Layout.preferredWidth: Theme.aboutLabelWidth
+                            text: "EC build"
+                        }
+                        SelectableValue {
+                            value: mcc.ecBuild.length > 0 ? mcc.ecBuild : "-"
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.aboutRowGap
+                        SectionLabel {
+                            Layout.preferredWidth: Theme.aboutLabelWidth
+                            text: "Backend"
+                        }
+                        SelectableValue {
+                            value: mcc.statusText
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.aboutRowGap
-                    SectionLabel {
-                        Layout.preferredWidth: Theme.aboutLabelWidth
-                        text: "EC version"
-                    }
-                    Text {
-                        Layout.preferredHeight: Theme.aboutValueLineHeight
-                        verticalAlignment: Text.AlignVCenter
-                        text: mcc.ecVersion.length > 0 ? mcc.ecVersion : "-"
-                        color: Theme.text
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.aboutValueFontSize
-                    }
-                    Item { Layout.fillWidth: true }
+                // A3: hover reveals a Copy chip that copies all four rows.
+                MouseArea {
+                    id: versionHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.NoButton
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.aboutRowGap
-                    SectionLabel {
-                        Layout.preferredWidth: Theme.aboutLabelWidth
-                        text: "EC build"
-                    }
-                    Text {
-                        Layout.preferredHeight: Theme.aboutValueLineHeight
-                        verticalAlignment: Text.AlignVCenter
-                        text: mcc.ecBuild.length > 0 ? mcc.ecBuild : "-"
-                        color: Theme.text
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.aboutValueFontSize
-                    }
-                    Item { Layout.fillWidth: true }
-                }
+                Rectangle {
+                    id: copyChip
+                    visible: versionHover.containsMouse || copyMouse.containsMouse || root.copied
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    width: copyLabel.implicitWidth + Theme.chipPadH * 2
+                    height: Theme.labelLineHeight + Theme.rsMarginTop * 2
+                    radius: Theme.pillRadius
+                    color: copyMouse.containsMouse ? Theme.hoverSurface : Theme.card
+                    border.width: Theme.cardBorderWidth
+                    border.color: copyMouse.containsMouse ? Theme.toggleHoverBorder : Theme.controlBorder
+                    z: 5
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.aboutRowGap
-                    SectionLabel {
-                        Layout.preferredWidth: Theme.aboutLabelWidth
-                        text: "Backend"
-                    }
                     Text {
-                        Layout.preferredHeight: Theme.aboutValueLineHeight
-                        verticalAlignment: Text.AlignVCenter
-                        text: mcc.statusText
+                        id: copyLabel
+                        anchors.centerIn: parent
+                        text: root.copied ? "COPIED" : "COPY"
                         color: Theme.text
                         font.family: Theme.fontMono
-                        font.pixelSize: Theme.aboutValueFontSize
+                        font.pixelSize: Theme.labelFontSize
+                        font.letterSpacing: Theme.labelLetterSpacing
+                        lineHeightMode: Text.FixedHeight
+                        lineHeight: Theme.labelLineHeight
                     }
-                    Item { Layout.fillWidth: true }
+
+                    MouseArea {
+                        id: copyMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.copyVersions()
+                    }
                 }
             }
-
-            Item { Layout.fillHeight: true }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -122,17 +168,25 @@ PageScroll {
                 StepperButton {
                     text: "Refresh"
                     primary: true
-                    onClicked: mcc.refreshNow()
+                    busy: root.refreshing
+                    onClicked: {
+                        if (root.refreshing)
+                            return
+                        mcc.refreshNow()
+                        root.refreshing = true
+                        refreshTimer.restart()
+                    }
                 }
                 StepperButton {
                     text: "Quit"
+                    danger: true
                     onClicked: mcc.quitApp()
                 }
                 Item { Layout.fillWidth: true }
                 Text {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    Layout.maximumWidth: Math.max(0, root.width - Theme.cardPad * 2 - 150)
+                    Layout.maximumWidth: Math.max(0, root.width - Theme.cardPad * 2 - Theme.aboutLabelWidth)
                     Layout.alignment: Qt.AlignVCenter
                     horizontalAlignment: Text.AlignRight
                     text: "No BIOS changes / No EC_SYS write support"
@@ -141,11 +195,29 @@ PageScroll {
                     font.pixelSize: Theme.noteFontSize
                     font.letterSpacing: Theme.labelLetterSpacing
                     font.capitalization: Font.AllUppercase
-                    // Only wrap once the page is too narrow for one line; the
-                    // 1200px reference keeps a single text run.
                     wrapMode: root.windowWidth < 1000 ? Text.WordWrap : Text.NoWrap
                 }
             }
         }
+    }
+
+    // Hidden helper that owns the clipboard copy.
+    TextEdit {
+        id: clipboard
+        visible: false
+        width: 0
+        height: 0
+    }
+
+    Timer {
+        id: refreshTimer
+        interval: Theme.refreshSpinMs
+        onTriggered: root.refreshing = false
+    }
+
+    Timer {
+        id: copyTimer
+        interval: Theme.copyFeedbackMs
+        onTriggered: root.copied = false
     }
 }

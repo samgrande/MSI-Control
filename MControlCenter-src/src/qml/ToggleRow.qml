@@ -11,7 +11,6 @@ RowLayout {
     signal toggled(bool checked)
 
     spacing: Theme.rowGap
-    opacity: enabled ? 1 : Theme.dimOpacity
 
     // Toggles stay vertically centred on a single-line row (matching the
     // reference); once the copy wraps they align with the title instead.
@@ -28,7 +27,7 @@ RowLayout {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             text: root.label
-            color: Theme.text
+            color: root.enabled ? Theme.text : Theme.disabledText
             font.family: Theme.fontBody
             font.pixelSize: Theme.rowTitleFontSize
             lineHeightMode: Text.FixedHeight
@@ -43,7 +42,7 @@ RowLayout {
             Layout.minimumWidth: 0
             text: root.detail
             visible: root.detail.length > 0
-            color: Theme.label
+            color: root.enabled ? Theme.label : Theme.disabledText
             font.family: Theme.fontMono
             font.pixelSize: Theme.labelFontSize
             font.letterSpacing: Theme.sublabelLetterSpacing

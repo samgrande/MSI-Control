@@ -12,10 +12,9 @@ RowLayout {
     signal edited(int value)
 
     spacing: Theme.stepperGap
-    opacity: enabled ? 1 : Theme.dimOpacity
 
     StepperButton {
-        text: "−"
+        icon: "minus"
         enabled: root.enabled && root.value > root.from
         onClicked: root.edited(Math.max(root.from, root.value - root.step))
     }
@@ -25,12 +24,13 @@ RowLayout {
         horizontalAlignment: Text.AlignHCenter
         text: root.value + root.suffix
         color: Theme.text
+        opacity: root.enabled ? 1 : Theme.dimOpacity
         font.family: Theme.fontBody
         font.pixelSize: Theme.rowTitleFontSize
     }
 
     StepperButton {
-        text: "+"
+        icon: "plus"
         enabled: root.enabled && root.value < root.to
         onClicked: root.edited(Math.min(root.to, root.value + root.step))
     }
