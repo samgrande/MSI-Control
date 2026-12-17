@@ -30,7 +30,7 @@ PageScroll {
             // A1: headline to subtitle is exactly 8px.
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Theme.aboutHeadlineGap
 
                 Text {
                     Layout.fillWidth: true
@@ -161,41 +161,54 @@ PageScroll {
                 }
             }
 
-            RowLayout {
+            // A1: 16px + 1px divider + 15px = a 32px gap between the
+            // BACKEND row and the action buttons. The parent column already
+            // contributes Theme.aboutGap, so cancel it on this wrapper.
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Theme.rowGap
+                Layout.topMargin: Theme.aboutFooterDividerTop - Theme.aboutGap
+                spacing: 0
 
-                StepperButton {
-                    text: "Refresh"
-                    primary: true
-                    busy: root.refreshing
-                    onClicked: {
-                        if (root.refreshing)
-                            return
-                        mcc.refreshNow()
-                        root.refreshing = true
-                        refreshTimer.restart()
-                    }
-                }
-                StepperButton {
-                    text: "Quit"
-                    danger: true
-                    onClicked: mcc.quitApp()
-                }
-                Item { Layout.fillWidth: true }
-                Text {
+                Divider { Layout.fillWidth: true }
+
+                Item { Layout.preferredHeight: Theme.aboutFooterDividerBottom }
+
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    Layout.maximumWidth: Math.max(0, root.width - Theme.cardPad * 2 - Theme.aboutLabelWidth)
-                    Layout.alignment: Qt.AlignVCenter
-                    horizontalAlignment: Text.AlignRight
-                    text: "No BIOS changes / No EC_SYS write support"
-                    color: Theme.label
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.noteFontSize
-                    font.letterSpacing: Theme.labelLetterSpacing
-                    font.capitalization: Font.AllUppercase
-                    wrapMode: root.windowWidth < 1000 ? Text.WordWrap : Text.NoWrap
+                    spacing: Theme.rowGap
+
+                    StepperButton {
+                        text: "Refresh"
+                        primary: true
+                        busy: root.refreshing
+                        onClicked: {
+                            if (root.refreshing)
+                                return
+                            mcc.refreshNow()
+                            root.refreshing = true
+                            refreshTimer.restart()
+                        }
+                    }
+                    StepperButton {
+                        text: "Quit"
+                        danger: true
+                        onClicked: mcc.quitApp()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        Layout.maximumWidth: Math.max(0, root.width - Theme.cardPad * 2 - Theme.aboutLabelWidth)
+                        Layout.alignment: Qt.AlignVCenter
+                        horizontalAlignment: Text.AlignRight
+                        text: "No BIOS changes / No EC_SYS write support"
+                        color: Theme.label
+                        font.family: Theme.fontMono
+                        font.pixelSize: Theme.noteFontSize
+                        font.letterSpacing: Theme.labelLetterSpacing
+                        font.capitalization: Font.AllUppercase
+                        wrapMode: root.windowWidth < 1000 ? Text.WordWrap : Text.NoWrap
+                    }
                 }
             }
         }

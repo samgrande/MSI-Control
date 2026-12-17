@@ -10,6 +10,7 @@ Card {
     property bool accent: false
     property bool available: true
     property real marker: -1
+    property string markerLabel: ""
 
     opacity: available ? 1 : Theme.dimOpacity
 
@@ -40,7 +41,7 @@ Card {
             Row {
                 id: valueRow
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 0
+                spacing: Theme.statUnitGap
                 transformOrigin: Item.Left
                 scale: width > valueContainer.width && valueContainer.width > 0
                        ? valueContainer.width / width
@@ -59,8 +60,10 @@ Card {
                 Text {
                     anchors.baseline: bigValue.baseline
                     visible: root.unit.length > 0
-                    text: root.unit
-                    color: Theme.label
+                    // T2: unit sits on the number's baseline, 6px to its
+                    // right, in 13px Space Mono at #8A8A8A. °C is uppercase.
+                    text: root.unit.replace("°c", "°C")
+                    color: Theme.unitColor
                     font.family: Theme.fontMono
                     font.weight: Font.Normal
                     font.pixelSize: Theme.statUnitFontSize
@@ -75,6 +78,7 @@ Card {
             progress: root.available ? root.progress : 0
             accent: root.accent
             marker: root.marker
+            markerLabel: root.markerLabel
         }
     }
 }

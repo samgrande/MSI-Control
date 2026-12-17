@@ -22,6 +22,12 @@ PageScroll {
             value: mcc.batteryCharge < 0 ? "-" : String(mcc.batteryCharge)
             unit: mcc.batteryCharge < 0 ? "" : "%"
             progress: mcc.batteryCharge < 0 ? 0 : mcc.batteryCharge / Theme.percentMax
+            marker: mcc.batteryThresholdSupported
+                    ? mcc.batteryThreshold / Theme.percentMax
+                    : -1
+            markerLabel: mcc.batteryThresholdSupported
+                    ? "LIMIT " + mcc.batteryThreshold + "%"
+                    : ""
         }
 
         StatCard {
@@ -120,12 +126,11 @@ PageScroll {
 
                     SectionLabel { text: "On battery" }
 
-                    SegmentedControl {
+                    ProfileChoice {
                         Layout.fillWidth: true
                         items: ["Performance", "Balanced", "Silent", "Super battery"]
                         currentIndex: mcc.userModeOnBattery
                         enabled: mcc.autoAcDcEnabled
-                        disabledOutline: true
                         onActivated: (index) => mcc.setUserModeOnBattery(index)
                     }
                 }
@@ -146,15 +151,30 @@ PageScroll {
 
                     SectionLabel { text: "On charger" }
 
-                    SegmentedControl {
+                    ProfileChoice {
                         Layout.fillWidth: true
                         items: ["Performance", "Balanced", "Silent", "Super battery"]
                         currentIndex: mcc.userModeOnCharger
                         enabled: mcc.autoAcDcEnabled
-                        disabledOutline: true
                         onActivated: (index) => mcc.setUserModeOnCharger(index)
                     }
                 }
+            }
+
+            // B1: caption shown while the profile rows are disabled.
+            Text {
+                Layout.fillWidth: true
+                visible: !mcc.autoAcDcEnabled
+                text: "ENABLE AUTO PROFILES TO CHOOSE"
+                color: Theme.label
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.labelFontSize
+                font.letterSpacing: Theme.sublabelLetterSpacing
+                lineHeightMode: Text.FixedHeight
+                lineHeight: Theme.labelLineHeight
+                Layout.preferredHeight: Theme.labelLineHeight
+                wrapMode: Text.NoWrap
+                elide: Text.ElideRight
             }
 
             // B5: only shown while at least one automatic profile source is on.

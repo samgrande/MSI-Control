@@ -50,6 +50,7 @@ QtObject {
     readonly property color text: "#ffffff"
     readonly property color muted: "#8d8d8d"
     readonly property color label: "#8a8a8a"
+    readonly property color unitColor: "#8a8a8a"
     readonly property color disabledText: "#555555"
     readonly property color hairline: "#1a1a1a"
     readonly property color accent: "#d71921"
@@ -59,19 +60,34 @@ QtObject {
     readonly property int warnTemp: 80
     readonly property color tickColor: "#333333"
     readonly property color disabledOutlineColor: "#333333"
-    readonly property int contentMaxWidth: 1400
+    readonly property int contentMaxWidth: 1640
     readonly property int pageFadeDuration: 120
     readonly property int noteFontSize: 11
     readonly property int noteLineHeight: 16
-    readonly property color historyGrid: "#161616"
+    readonly property color historyGrid: "#1A1A1A"
+    readonly property color historyFillDot: "#222222"
     readonly property color historyCpu: "#ffffff"
-    readonly property color historyGpu: "#8d8d8d"
+    readonly property color historyGpu: "#8a8a8a"
     readonly property int historyHeight: 180
+    readonly property int historyMinHeight: 180
+    readonly property int historyMaxHeight: 360
     readonly property int historyDot: 2
+    readonly property int historyFillDotSize: 1
     readonly property int historyGridStep: 6
     readonly property int historySamples: 60
+    readonly property int historyMinSamples: 5
     readonly property int historyMinTemp: 30
-    readonly property int historyMaxTemp: 100
+    readonly property int historyMaxTemp: 50
+    readonly property int historyMinSpan: 20
+    readonly property int historyAxisMargin: 5
+    readonly property int historyAxisWidth: 44
+    readonly property int historyAxisRightPad: 4
+    readonly property int historyLegendDot: 6
+    readonly property int historyLegendGap: 6
+    readonly property int historyLegendItemGap: 16
+    readonly property int historyHeaderGap: 10
+    readonly property int historyMinPlotHeight: 64
+    readonly property int historyAxisFontSize: 13
     // Slider / chip tokens
     readonly property int fanSliderTrackMinHeight: 220
     readonly property int fanSliderTrackMaxHeight: 420
@@ -83,8 +99,17 @@ QtObject {
     readonly property int fanTempButtonSize: 16
     readonly property real fanReadOnlyOpacity: 0.5
     readonly property int kbSliderTickWidth: 2
-    readonly property int kbSliderTickHeight: 4
-    readonly property int kbSliderTickGap: 4
+    readonly property int kbSliderTickHeight: 8
+    readonly property int kbSliderTickGap: 8
+    readonly property int kbSliderLabelGap: 4
+    readonly property int kbBrightnessLevels: 3
+    readonly property int kbPreviewKeyCount: 14
+    readonly property int kbPreviewKeySize: 24
+    readonly property int kbPreviewKeyRadius: 6
+    readonly property int kbPreviewKeyGap: 4
+    readonly property int kbPreviewGap: 8
+    readonly property color kbPreviewKeyColor: "#111111"
+    readonly property color kbSliderTickColor: "#555555"
     readonly property int kbModeMessageGap: 8
     readonly property int stepperButtonSize: 40
     readonly property int stepperIconSize: 12
@@ -97,6 +122,9 @@ QtObject {
     readonly property real spinnerStroke: 1.5
     readonly property int spinnerRotationMs: 480
     readonly property int barMarkerWidth: 2
+    readonly property int barMarkerHeight: 14
+    readonly property int barMarkerOverhang: 3
+    readonly property int barMarkerLabelGap: 2
     readonly property int cardMinGap: 20
     readonly property int overviewFootnoteGap: 20
 
@@ -146,7 +174,7 @@ QtObject {
     readonly property int rsMarginTop: 4
 
     // Typography sizes & metrics
-    readonly property int logoFontSize: 21
+    readonly property int logoFontSize: 20
     readonly property real logoLetterSpacing: 1
     readonly property real logoLineHeight: 1.1
     readonly property int headingFontSize: 38
@@ -158,7 +186,8 @@ QtObject {
     // the box top instead; this is the half-leading to remove when a display
     // line box has to line up with the reference render.
     readonly property real displayHalfLeading: 0.1
-    readonly property int statUnitFontSize: 15
+    readonly property int statUnitFontSize: 13
+    readonly property int statUnitGap: 6
     readonly property int statMarginTop: 14
     readonly property int statMarginBottom: 12
     readonly property int labelFontSize: 11
@@ -249,10 +278,17 @@ QtObject {
     readonly property int batteryCardGap: 18
     readonly property int autoProfilesGap: 20
     readonly property int autoColumnsGap: 40
+    readonly property real autoDisabledOpacity: 0.5
+    readonly property int autoChoiceDotSize: 6
+    readonly property int autoChoiceGap: 10
 
     readonly property int aboutGap: 22
     readonly property int aboutRowGap: 40
     readonly property int aboutLabelWidth: 140
+    readonly property int aboutHeadlineGap: 8
+    readonly property int aboutFooterGap: 32
+    readonly property int aboutFooterDividerTop: 16
+    readonly property int aboutFooterDividerBottom: 15
     readonly property int aboutValueFontSize: 14
     readonly property int aboutValueLineHeight: 21
 

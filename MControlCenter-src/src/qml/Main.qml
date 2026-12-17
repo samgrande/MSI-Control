@@ -73,6 +73,10 @@ ApplicationWindow {
                         color: Theme.text
                         font.family: Theme.fontDisplay
                         font.weight: Font.Black
+                        // T1: Doto-Black.ttf is a static single-face file; name
+                        // the face explicitly so Qt cannot synthesize a lighter
+                        // or fallback weight.
+                        font.styleName: "Black"
                         font.pixelSize: Theme.logoFontSize
                         font.letterSpacing: Theme.logoLetterSpacing
                         lineHeightMode: Text.FixedHeight
@@ -131,12 +135,13 @@ ApplicationWindow {
                 Layout.rightMargin: Theme.mainPadH
                 spacing: 0
 
-                // G1: the content column is capped at 1400px and left aligned.
+                // L1: content fills the main area up to 1640px and centers
+                // horizontally when the window is wider than that.
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.maximumWidth: Theme.contentMaxWidth
-                    Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
                     spacing: Theme.mainGap
 
                     ColumnLayout {

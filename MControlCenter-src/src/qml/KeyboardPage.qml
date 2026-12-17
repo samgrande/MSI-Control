@@ -10,13 +10,18 @@ PageScroll {
                                          : Theme.ecStatusBigFontSize
 
     RowLayout {
+        id: keyboardCardsRow
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
+        // L2: both cards share the taller card's height.
+        Layout.preferredHeight: Math.max(brightnessCard.implicitHeight,
+                                         ecCard.implicitHeight)
         spacing: Theme.gridGap
 
         Card {
+            id: brightnessCard
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
             Layout.minimumWidth: 0
             Layout.preferredWidth: Theme.keyboardLeftWeight
 
@@ -53,6 +58,7 @@ PageScroll {
                 LevelSlider {
                     Layout.fillWidth: true
                     value: mcc.keyboardBrightness
+                    to: Theme.kbBrightnessLevels
                     enabled: mcc.keyboardBacklightSupported
                     onMoved: (value) => mcc.setKeyboardBrightness(value)
                 }
@@ -80,6 +86,58 @@ PageScroll {
                         enabled: mcc.keyboardBacklightModeSupported
                                  && mcc.keyboardBrightness > 0
                         onActivated: (index) => mcc.setKeyboardBacklightMode(index)
+                    }
+                }
+
+                // K2: decorative backlight preview strip under the Mode row.
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.kbPreviewGap
+
+                    SectionLabel {
+                        Layout.fillWidth: true
+                        text: "Backlight preview"
+                    }
+
+                    Item {
+                        id: previewStrip
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: keySize
+
+                        readonly property real keySize: Math.min(
+                            Theme.kbPreviewKeySize,
+                            Math.max(0, Math.floor((width - Theme.kbPreviewKeyGap
+                                                    * (Theme.kbPreviewKeyCount - 1))
+                                                   / Theme.kbPreviewKeyCount)))
+
+                        Row {
+                            spacing: Theme.kbPreviewKeyGap
+
+                            Repeater {
+                                model: Theme.kbPreviewKeyCount
+                                delegate: Rectangle {
+                                    width: previewStrip.keySize
+                                    height: previewStrip.keySize
+                                    radius: Theme.kbPreviewKeyRadius
+                                    color: Theme.kbPreviewKeyColor
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: parent.radius
+                                        color: Theme.text
+                                        opacity: Math.max(0, Math.min(1,
+                                                                    mcc.keyboardBrightness
+                                                                    / Math.max(1, Theme.kbBrightnessLevels)))
+                                        Behavior on opacity {
+                                            NumberAnimation {
+                                                duration: Theme.animDuration
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -120,8 +178,9 @@ PageScroll {
         }
 
         Card {
+            id: ecCard
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
             Layout.minimumWidth: 0
             Layout.preferredWidth: Theme.keyboardRightWeight
 

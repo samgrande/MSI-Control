@@ -154,7 +154,7 @@ Rectangle {
                     Layout.fillWidth: true
                     label: "CPU TEMP (HOT)"
                     value: "77"
-                    unit: " °C"
+                    unit: "°C"
                     progress: 0.77
                     accent: true
                 }
@@ -162,7 +162,7 @@ Rectangle {
                     Layout.fillWidth: true
                     label: "GPU TEMP"
                     value: "67"
-                    unit: " °C"
+                    unit: "°C"
                     progress: 0.67
                 }
                 StatCard {

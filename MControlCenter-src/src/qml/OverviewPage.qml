@@ -16,8 +16,9 @@ PageScroll {
                                                  root.statCount))
 
     GridLayout {
+        id: statsGrid
         Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
+        Layout.fillHeight: false
         columns: root.statColumns
         rowSpacing: Theme.gridGap
         columnSpacing: Theme.gridGap
@@ -51,7 +52,7 @@ PageScroll {
             Layout.minimumWidth: Theme.statCardMinWidth
             label: "CPU FAN"
             value: mcc.fan1Rpm <= 0 ? "OFF" : String(mcc.fan1Rpm)
-            unit: mcc.fan1Rpm <= 0 ? "" : " rpm"
+            unit: mcc.fan1Rpm <= 0 ? "" : "rpm"
             progress: mcc.fan1Rpm <= 0 ? 0 : mcc.fan1Rpm / Theme.fanMaxRpm
         }
 
@@ -62,7 +63,7 @@ PageScroll {
             visible: mcc.gpuFanAvailable
             label: "GPU FAN"
             value: !mcc.gpuFanAvailable ? "-" : (mcc.fan2Rpm <= 0 ? "OFF" : String(mcc.fan2Rpm))
-            unit: (!mcc.gpuFanAvailable || mcc.fan2Rpm <= 0) ? "" : " rpm"
+            unit: (!mcc.gpuFanAvailable || mcc.fan2Rpm <= 0) ? "" : "rpm"
             progress: (!mcc.gpuFanAvailable || mcc.fan2Rpm <= 0) ? 0 : mcc.fan2Rpm / Theme.fanMaxRpm
         }
 
@@ -77,17 +78,26 @@ PageScroll {
             marker: mcc.batteryThresholdSupported
                     ? mcc.batteryThreshold / Theme.percentMax
                     : -1
+            markerLabel: mcc.batteryThresholdSupported
+                    ? "LIMIT " + mcc.batteryThreshold + "%"
+                    : ""
         }
     }
 
     RowLayout {
+        id: overviewCardsRow
         Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
+        // L2: both cards share the taller card's height. Explicit
+        // fillHeight:false keeps the viewport column from stretching this row;
+        // all spare height goes to the history card up to its 360px cap.
+        Layout.fillHeight: false
+        Layout.preferredHeight: Math.max(perfCard.implicitHeight, quickCard.implicitHeight)
         spacing: Theme.gridGap
 
         Card {
+            id: perfCard
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
             Layout.preferredWidth: Theme.overviewLeftWeight
 
             ColumnLayout {
@@ -167,8 +177,9 @@ PageScroll {
         }
 
         Card {
+            id: quickCard
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignTop
+            Layout.fillHeight: true
             Layout.preferredWidth: Theme.overviewRightWeight
 
             ColumnLayout {
@@ -212,6 +223,14 @@ PageScroll {
 
     ThermalHistory {
         Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
+        // O2: fill the viewport height left after the two card rows, clamped
+        // to 180..360px. Keeping it out of the fillHeight distribution also
+        // keeps the 18px gaps intact on tall windows.
+        Layout.fillHeight: false
+        Layout.preferredHeight: Math.max(Theme.historyMinHeight,
+                                         Math.min(Theme.historyMaxHeight,
+                                                  root.height - statsGrid.height
+                                                  - overviewCardsRow.height
+                                                  - root.spacing * 2))
     }
 }

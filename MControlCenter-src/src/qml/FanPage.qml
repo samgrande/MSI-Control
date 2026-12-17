@@ -167,9 +167,9 @@ PageScroll {
                 Layout.minimumHeight: root.fanSliderMinHeight
                 implicitHeight: root.fanSliderMinHeight
 
-                // F8: faint gridlines and percentage labels at 50/100/150%.
+                // F1/F8: faint gridlines and percentage labels at 0/50/100/150%.
                 Repeater {
-                    model: [150, 100, 50]
+                    model: [150, 100, 50, 0]
 
                     delegate: Item {
                         required property int index

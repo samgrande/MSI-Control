@@ -14,6 +14,7 @@
         <file>StatCard.qml</file>
         <file>DotBar.qml</file>
         <file>SegmentedControl.qml</file>
+        <file>ProfileChoice.qml</file>
         <file>ToggleSwitch.qml</file>
         <file>NavItem.qml</file>
         <file>StatusChip.qml</file>
