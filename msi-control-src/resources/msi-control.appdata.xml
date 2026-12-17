@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>msi-control</id>
+  <metadata_license>CC0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>MSI Control</name>
+  <summary>Application for changing the settings of MSI laptops</summary>
+  <description>
+    <p>MSI Control is a Free and Open Source GNU/Linux application
+       that allows you to change the settings of MSI laptops.</p>
+  </description>
+  <provides>
+    <binary>msi-control</binary>
+  </provides>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://github.com/samgrande/MSI-Control/raw/main/screenshots/Overview.png</image>
+    </screenshot>
+    <screenshot>
+      <image>https://github.com/samgrande/MSI-Control/raw/main/screenshots/Battery.png</image>
+    </screenshot>
+  </screenshots>
+  <developer_name>samgrande</developer_name>
+  <url type="homepage">https://github.com/samgrande/MSI-Control</url>
+  <url type="bugtracker">https://github.com/samgrande/MSI-Control/issues</url>
+  <url type="translate">https://github.com/samgrande/MSI-Control/tree/main/msi-control-src/src/i18n</url>
+</component>

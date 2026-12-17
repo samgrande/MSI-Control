@@ -1,4 +1,4 @@
-/* QML controller for MControlCenter */
+/* QML controller for MSI Control */
 #ifndef MCCCONTROLLER_H
 #define MCCCONTROLLER_H
 

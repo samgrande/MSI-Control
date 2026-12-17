@@ -1,6 +1,6 @@
 /* Copyright (C) 2022 Dmitry Serov
  *
- * Qt Quick/QML frontend for MControlCenter.
+ * Qt Quick/QML frontend for MSI Control.
  */
 
 #include "mcccontroller.h"
@@ -23,7 +23,7 @@
 #include <functional>
 
 int main(int argc, char *argv[]) {
-    const QString serviceName = "io.github.dmitry_s93.MControlCenter";
+    const QString serviceName = "io.github.samgrande.MSIControl";
     const bool screenshotMode = qEnvironmentVariableIsSet("MCC_SCREENSHOT");
     const bool selfTestMode = qEnvironmentVariableIsSet("MCC_SELFTEST");
 
@@ -41,9 +41,9 @@ int main(int argc, char *argv[]) {
     }
 
     QGuiApplication app(argc, argv);
-    app.setApplicationName("MControlCenter");
-    app.setApplicationDisplayName("MSI Control Center");
-    app.setOrganizationName("MControlCenter");
+    app.setApplicationName("msi-control");
+    app.setApplicationDisplayName("MSI Control");
+    app.setOrganizationName("MSI Control");
     app.setWindowIcon(QIcon(":/images/AppIcon"));
 
     QQuickStyle::setStyle("Basic");

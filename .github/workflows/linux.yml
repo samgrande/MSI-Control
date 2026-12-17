@@ -20,7 +20,7 @@ jobs:
             qml6-module-qtquick-layouts qml6-module-qtquick-window
 
       - name: Configure
-        run: cmake -S MControlCenter-src -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S msi-control-src -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
         run: cmake --build build --parallel "$(nproc)"
@@ -33,7 +33,7 @@ jobs:
             MCC_SCREENSHOT="artifacts/page-$tab.png" \
             MCC_SCREENSHOT_TAB="$tab" \
             MCC_SCREENSHOT_SIZE=1200x760 \
-            ./build/mcontrolcenter
+            ./build/msi-control
           done
 
       - uses: actions/upload-artifact@v4

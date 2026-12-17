@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Renamed the application to MSI Control.
+
 - Redesigned the interface with Qt Quick/QML, a shared component library,
   `Theme.qml` design tokens, and a responsive 900×600–desktop layout.
 - Added a Windows UI-preview build (`-DMCC_UI_PREVIEW=ON`); hardware control

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Reapply MControlCenter's saved MSI fan curve at boot."""
+"""Reapply MSI Control's saved MSI fan curve at boot."""
 import configparser
 import os
 import shutil

@@ -1,4 +1,4 @@
-# MControlCenter source
+# MSI Control source
 
 Qt Quick (QML) frontend for the MSI embedded controller, talking to the
 `msi-ec` kernel driver through a privileged D-Bus helper.
@@ -16,7 +16,7 @@ src/operate.*                High-level EC operations and probing
 src/helper.*                 Client for the privileged helper (D-Bus)
 src/msi-ec_helper.*          msi-ec sysfs/D-Bus client
 src/powermonitor.*           UPower / PowerProfiles integration
-src/settings.*               QSettings wrapper (~/.config/MControlCenter.conf)
+src/settings.*               QSettings wrapper (~/.config/MControlCenter.conf, kept for existing settings)
 src/helper/                  Privileged helper executable
 src/qml/                     QML pages and components
   Theme.qml                  Singleton with every color, size and font token
@@ -57,7 +57,7 @@ cmake --build ../build-preview -j"$(nproc)"
 ```bash
 QT_QPA_PLATFORM=offscreen MCC_SCREENSHOT=/tmp/page.png \
 MCC_SCREENSHOT_TAB=3 MCC_SCREENSHOT_SIZE=1200x760 \
-../build/mcontrolcenter
+../build/msi-control
 ```
 
 Tabs: 0 Overview, 1 Battery, 2 Fan control, 3 Keyboard, 4 About.
@@ -67,5 +67,5 @@ Tabs: 0 Overview, 1 Battery, 2 Fan control, 3 Keyboard, 4 About.
 ## Translations
 
 Source strings are in `src/i18n/*.ts`. Add a language by copying
-`MControlCenter_en.ts`, changing its `language` attribute, translating, and
+`MSIControl_en.ts`, changing its `language` attribute, translating, and
 adding the file to `TS_FILES` in `CMakeLists.txt`.

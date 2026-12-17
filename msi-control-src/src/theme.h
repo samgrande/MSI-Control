@@ -1,4 +1,4 @@
-// AMOLED / Nothing OS inspired theme for MControlCenter.
+// AMOLED / Nothing OS inspired theme for MSI Control.
 // Monochrome, hairline borders, muted typography, segmented pills.
 #pragma once
 

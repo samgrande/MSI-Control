@@ -23,25 +23,25 @@ The script:
 
 1. configures CMake with `-DMCC_UI_PREVIEW=ON` (CMake also enables this
    automatically on `WIN32`),
-2. builds a release `mcontrolcenter.exe`,
+2. builds a release `msi-control.exe`,
 3. runs `windeployqt`, and
-4. writes `dist\MControlCenter-<version>-windows-x64.zip`.
+4. writes `dist\MSI-Control-<version>-windows-x64.zip`.
 
-Run `dist\MControlCenter-<version>-windows-x64\mcontrolcenter.exe` directly;
+Run `dist\MSI-Control-<version>-windows-x64\msi-control.exe` directly;
 the ZIP is self-contained and can be shared as a preview.
 
 ## How the preview works
 
 `MCC_UI_PREVIEW` compiles small stubs for `Helper`, `MsiEcHelper`, and
 `PowerMonitor` (see the `MCC_NO_EC_BACKEND` guards in
-`MControlCenter-src/src`). The Qt Quick UI and the controller are unchanged, so
+`msi-control-src/src`). The Qt Quick UI and the controller are unchanged, so
 layout, animations, resizing, navigation, and keyboard focus can be tested on
 Windows; only EC reads/writes are inert.
 
 On Linux the same preview can be built to check the layout without the driver:
 
 ```bash
-cmake -S MControlCenter-src -B build-preview -DMCC_UI_PREVIEW=ON
+cmake -S msi-control-src -B build-preview -DMCC_UI_PREVIEW=ON
 cmake --build build-preview -j"$(nproc)"
 ```
 

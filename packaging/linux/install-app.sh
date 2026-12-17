@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install a previously built MControlCenter (Linux).
+# Install a previously built MSI Control (Linux).
 #
 #   ./packaging/linux/build.sh
 #   sudo ./packaging/linux/install-app.sh
@@ -10,27 +10,27 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 BUILD_DIR=${BUILD_DIR:-"$ROOT/build"}
-SRC="$ROOT/MControlCenter-src"
+SRC="$ROOT/msi-control-src"
 
 if [[ $EUID -ne 0 ]]; then
     echo "ERROR: run this script with sudo" >&2
     exit 1
 fi
 
-if [[ ! -x "$BUILD_DIR/mcontrolcenter" || ! -x "$BUILD_DIR/helper/mcontrolcenter-helper" ]]; then
+if [[ ! -x "$BUILD_DIR/msi-control" || ! -x "$BUILD_DIR/helper/msi-control-helper" ]]; then
     echo "ERROR: $BUILD_DIR does not contain a built app." >&2
     echo "Run ./packaging/linux/build.sh first." >&2
     exit 1
 fi
 
-echo "==> Installing MControlCenter"
-install -Dm755 "$BUILD_DIR/mcontrolcenter" /usr/bin/mcontrolcenter
-install -Dm755 "$BUILD_DIR/helper/mcontrolcenter-helper" /usr/libexec/mcontrolcenter-helper
+echo "==> Installing MSI Control"
+install -Dm755 "$BUILD_DIR/msi-control" /usr/bin/msi-control
+install -Dm755 "$BUILD_DIR/helper/msi-control-helper" /usr/libexec/msi-control-helper
 
-install -Dm644 "$SRC/resources/mcontrolcenter.desktop" \
-    /usr/share/applications/mcontrolcenter.desktop
-install -Dm644 "$SRC/resources/mcontrolcenter.svg" \
-    /usr/share/icons/hicolor/scalable/apps/mcontrolcenter.svg
+install -Dm644 "$SRC/resources/msi-control.desktop" \
+    /usr/share/applications/msi-control.desktop
+install -Dm644 "$SRC/resources/msi-control.svg" \
+    /usr/share/icons/hicolor/scalable/apps/msi-control.svg
 
 install -Dm644 "$SRC/src/helper/mcontrolcenter-helper.conf" \
     /usr/share/dbus-1/system.d/mcontrolcenter-helper.conf
@@ -48,8 +48,9 @@ fi
 
 # Remove an old per-user shortcut left by earlier installers.
 if [[ -n ${SUDO_USER:-} ]]; then
-    rm -f "/home/$SUDO_USER/.local/share/applications/mcontrolcenter.desktop"
+    rm -f "/home/$SUDO_USER/.local/share/applications/msi-control.desktop" \
+          "/home/$SUDO_USER/.local/share/applications/mcontrolcenter.desktop"
 fi
 
-echo "==> Installed. Launch 'MSI Control Center' from your app menu"
-echo "    or run: mcontrolcenter"
+echo "==> Installed. Launch 'MSI Control' from your app menu"
+echo "    or run: msi-control"

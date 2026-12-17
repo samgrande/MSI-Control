@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(MControlCenterHelper LANGUAGES CXX)
+project(MSIControlHelper LANGUAGES CXX)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_CXX_STANDARD 20)
@@ -13,7 +13,7 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS
   DBus
 )
 
-add_executable(mcontrolcenter-helper
+add_executable(msi-control-helper
   helper.h
   helper.cpp
   readwrite.h
@@ -21,7 +21,7 @@ add_executable(mcontrolcenter-helper
   msi-ec.h
   msi-ec.cpp
 )
-target_link_libraries(mcontrolcenter-helper PRIVATE
+target_link_libraries(msi-control-helper PRIVATE
   Qt6::Core
   Qt6::DBus
 )

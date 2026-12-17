@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Convenience installer for Linux: installs the msi-ec driver and a
-# previously built MControlCenter.
+# previously built MSI Control.
 #
 #   ./packaging/linux/build.sh
 #   sudo ./install.sh

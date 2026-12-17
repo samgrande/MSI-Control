@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Build the MControlCenter Windows UI preview and package it with windeployqt.
+    Build the MSI Control Windows UI preview and package it with windeployqt.
 
 .DESCRIPTION
     The Windows build has no msi-ec/D-Bus backend: it is a layout and
@@ -40,13 +40,13 @@ if (-not (Test-Path (Join-Path $QtDir "bin\windeployqt.exe"))) {
 }
 
 $BuildPath = Join-Path $Root $BuildDir
-$Version = (Select-String -Path (Join-Path $Root "MControlCenter-src\CMakeLists.txt") `
-        -Pattern 'project\(MControlCenter VERSION ([0-9.]+)' |
+$Version = (Select-String -Path (Join-Path $Root "msi-control-src\CMakeLists.txt") `
+        -Pattern 'project\(MSIControl VERSION ([0-9.]+)' |
         Select-Object -First 1).Matches.Groups[1].Value
 if (-not $Version) { $Version = "0.0.0" }
 
 Write-Host "==> Configuring ($Generator, $Config)"
-cmake -S (Join-Path $Root "MControlCenter-src") -B $BuildPath `
+cmake -S (Join-Path $Root "msi-control-src") -B $BuildPath `
       -G $Generator `
       -DCMAKE_BUILD_TYPE=$Config `
       -DCMAKE_PREFIX_PATH=$QtDir `
@@ -57,34 +57,34 @@ Write-Host "==> Building"
 cmake --build $BuildPath --config $Config --parallel
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 
-$Exe = Join-Path $BuildPath "mcontrolcenter.exe"
+$Exe = Join-Path $BuildPath "msi-control.exe"
 if (-not (Test-Path $Exe)) {
-    $Exe = Join-Path $BuildPath "$Config\mcontrolcenter.exe"
+    $Exe = Join-Path $BuildPath "$Config\msi-control.exe"
 }
-if (-not (Test-Path $Exe)) { throw "mcontrolcenter.exe was not produced" }
+if (-not (Test-Path $Exe)) { throw "msi-control.exe was not produced" }
 
-$Dist = Join-Path $Root "dist\MControlCenter-$Version-windows-x64"
+$Dist = Join-Path $Root "dist\MSI-Control-$Version-windows-x64"
 if (Test-Path $Dist) { Remove-Item -Recurse -Force $Dist }
 New-Item -ItemType Directory -Path $Dist | Out-Null
 
-Copy-Item $Exe (Join-Path $Dist "mcontrolcenter.exe")
+Copy-Item $Exe (Join-Path $Dist "msi-control.exe")
 
 Write-Host "==> Deploying Qt runtime"
 & (Join-Path $QtDir "bin\windeployqt.exe") `
     --release `
-    --qmldir (Join-Path $Root "MControlCenter-src\src\qml") `
-    (Join-Path $Dist "mcontrolcenter.exe")
+    --qmldir (Join-Path $Root "msi-control-src\src\qml") `
+    (Join-Path $Dist "msi-control.exe")
 if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
 
 $Readme = @"
-MControlCenter $Version - Windows UI preview
+MSI Control $Version - Windows UI preview
 ============================================
 
 This build runs the Qt Quick interface only. The msi-ec hardware backend and
 D-Bus helper are Linux-only, so EC status is reported as offline and hardware
 controls are disabled.
 
-Run mcontrolcenter.exe. For hardware control, install the Linux version.
+Run msi-control.exe. For hardware control, install the Linux version.
 "@
 $Readme | Set-Content -Path (Join-Path $Dist "README.txt") -Encoding UTF8
 

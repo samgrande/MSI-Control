@@ -9,10 +9,10 @@ DBUS_SERVICES_PATH='/usr/share/dbus-1/system-services/'
 
 APP_DIR='./app/'
 
-APP_BIN='mcontrolcenter'
-SVG_ICON='mcontrolcenter.svg'
-SHORTCUT='mcontrolcenter.desktop'
-HELPER_BIN='mcontrolcenter-helper'
+APP_BIN='msi-control'
+SVG_ICON='msi-control.svg'
+SHORTCUT='msi-control.desktop'
+HELPER_BIN='msi-control-helper'
 DBUS_CONF='mcontrolcenter-helper.conf'
 DBUS_SERVICE='mcontrolcenter.helper.service'
 

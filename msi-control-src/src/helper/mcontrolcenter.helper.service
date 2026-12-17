@@ -1,4 +1,4 @@
 [D-BUS Service]
 Name=mcontrolcenter.helper
-Exec=/usr/libexec/mcontrolcenter-helper
+Exec=/usr/libexec/msi-control-helper
 User=root

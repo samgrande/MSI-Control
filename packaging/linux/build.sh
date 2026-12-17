@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build MControlCenter (Linux).
+# Build MSI Control (Linux).
 #
 #   ./packaging/linux/build.sh
 #
@@ -12,9 +12,9 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 BUILD_DIR=${BUILD_DIR:-"$ROOT/build"}
 BUILD_TYPE=${CMAKE_BUILD_TYPE:-Release}
 
-cmake -S "$ROOT/MControlCenter-src" -B "$BUILD_DIR" \
+cmake -S "$ROOT/msi-control-src" -B "$BUILD_DIR" \
       -DCMAKE_BUILD_TYPE="$BUILD_TYPE"
 cmake --build "$BUILD_DIR" --parallel "$(nproc)"
 
 echo
-echo "Build complete: $BUILD_DIR/mcontrolcenter"
+echo "Build complete: $BUILD_DIR/msi-control"

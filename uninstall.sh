@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove the installed MControlCenter application and its msi-ec DKMS module.
+# Remove the installed MSI Control application and its msi-ec DKMS module.
 #
 #   sudo ./uninstall.sh
 set -euo pipefail

@@ -28,7 +28,7 @@
 
 
 int main(int argc, char *argv[]) {
-    const QString serviceName = "io.github.dmitry_s93.MControlCenter";
+    const QString serviceName = "io.github.samgrande.MSIControl";
     const bool screenshotMode = qEnvironmentVariableIsSet("MCC_SCREENSHOT");
 
     if (!screenshotMode) {

@@ -177,7 +177,7 @@ MainWindow::MainWindow(QWidget *parent)
     timerSleepWatcher.start();
 
     ui->QtVersionValue->setText(QT_VERSION_STR);
-    ui->versionValueLabel->setText(MControlCenter_VERSION);
+    ui->versionValueLabel->setText(MSI_CONTROL_VERSION);
     ui->autoAcDcProfilesGroupBox->setChecked(s.getValue("Settings/autoAcDcProfilesState").toBool());
     ui->userModeOnBatteryComboBox->setCurrentIndex(s.getValue("Settings/UserModeOnBattery").toInt());
     ui->userModeOnChargerComboBox->setCurrentIndex(s.getValue("Settings/UserModeOnCharger").toInt());
@@ -987,7 +987,7 @@ void MainWindow::createTrayIcon() {
     trayIcon->setContextMenu(trayIconMenu);
     auto icon = QIcon(":/images/AppIcon");
     trayIcon->setIcon(icon);
-    trayIcon->setToolTip("MControlCenter");
+    trayIcon->setToolTip("MSI Control");
 
     trayIcon->show();
 

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(MControlCenter VERSION 0.5.2 LANGUAGES CXX)
+project(MSIControl VERSION 0.5.2 LANGUAGES CXX)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -14,7 +14,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 option(MCC_UI_PREVIEW
     "Build the Qt Quick UI without the MSI-EC backend (no hardware control)" OFF)
 if(WIN32)
-    # MControlCenter talks to msi-ec over the Linux D-Bus system bus. On
+    # MSI Control talks to msi-ec over the Linux D-Bus system bus. On
     # Windows only the UI preview build is available; see README.
     set(MCC_UI_PREVIEW ON)
 endif()
@@ -46,34 +46,34 @@ set(PROJECT_SOURCES
 #TODO: use I18N_SOURCE_LANGUAGE in qt_standard_project_setup() for translation
 #when buntu/mint ship qt6.8
 set(TS_FILES
-    MControlCenter_de_DE.ts
-    MControlCenter_en.ts
-    MControlCenter_es.ts
-    MControlCenter_eu.ts
-    MControlCenter_fi_FI.ts
-    MControlCenter_fr.ts
-    MControlCenter_hu.ts
-    MControlCenter_it.ts
-    MControlCenter_nb.ts
-    MControlCenter_nl_NL.ts
-    MControlCenter_pt_BR.ts
-    MControlCenter_pt_PT.ts
-    MControlCenter_ru.ts
-    MControlCenter_tr.ts
-    MControlCenter_vi.ts
-    MControlCenter_zh_CN.ts
+    MSIControl_de_DE.ts
+    MSIControl_en.ts
+    MSIControl_es.ts
+    MSIControl_eu.ts
+    MSIControl_fi_FI.ts
+    MSIControl_fr.ts
+    MSIControl_hu.ts
+    MSIControl_it.ts
+    MSIControl_nb.ts
+    MSIControl_nl_NL.ts
+    MSIControl_pt_BR.ts
+    MSIControl_pt_PT.ts
+    MSIControl_ru.ts
+    MSIControl_tr.ts
+    MSIControl_vi.ts
+    MSIControl_zh_CN.ts
 )
 
-qt_add_executable(mcontrolcenter
+qt_add_executable(msi-control
     ${PROJECT_SOURCES}
 )
 
 if(WIN32)
     enable_language(RC)
-    target_sources(mcontrolcenter PRIVATE src/mcontrolcenter.rc)
+    target_sources(msi-control PRIVATE src/msi-control.rc)
 endif()
 
-qt_add_translations(mcontrolcenter
+qt_add_translations(msi-control
     TS_FILES ${TS_FILES}
     LUPDATE_OPTIONS
         -no-obsolete
@@ -84,17 +84,17 @@ if(NOT MCC_UI_PREVIEW)
     add_subdirectory(src/helper ${CMAKE_BINARY_DIR}/helper)
 endif()
 
-target_link_libraries(mcontrolcenter PRIVATE
+target_link_libraries(msi-control PRIVATE
     Qt6::Qml
     Qt6::Quick
     Qt6::QuickControls2
 )
 
 if(NOT MCC_UI_PREVIEW)
-    target_link_libraries(mcontrolcenter PRIVATE Qt6::DBus)
+    target_link_libraries(msi-control PRIVATE Qt6::DBus)
 else()
-    target_compile_definitions(mcontrolcenter PRIVATE MCC_NO_EC_BACKEND)
+    target_compile_definitions(msi-control PRIVATE MCC_NO_EC_BACKEND)
 endif()
 
-target_compile_definitions(mcontrolcenter PRIVATE
-    MControlCenter_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(msi-control PRIVATE
+    MSI_CONTROL_VERSION="${PROJECT_VERSION}")

@@ -11,12 +11,12 @@ ApplicationWindow {
     minimumHeight: Theme.windowMinHeight
     visible: true
     color: Theme.bg
-    title: "MSI Control Center"
+    title: "MSI Control"
 
     property int currentTab: 0
 
     readonly property var navLabels: ["Overview", "Battery", "Fan control", "Keyboard", "About"]
-    readonly property var pageEyebrows: ["LIVE / REALTIME", "CHARGE / POWER", "CURVE / EC", "BACKLIGHT / INPUT", "MSI CONTROL CENTER"]
+    readonly property var pageEyebrows: ["LIVE / REALTIME", "CHARGE / POWER", "CURVE / EC", "BACKLIGHT / INPUT", "MSI CONTROL"]
 
     onClosing: mcc.quitApp()
     onCurrentTabChanged: pageFadeAnim.restart()
@@ -69,7 +69,7 @@ ApplicationWindow {
                     Text {
                         Layout.leftMargin: Theme.logoMarginLeft
                         Layout.bottomMargin: Theme.logoMarginBottom
-                        text: "MSI\nCONTROL\nCENTER"
+                        text: "MSI\nCONTROL"
                         color: Theme.text
                         font.family: Theme.fontDisplay
                         font.weight: Font.Black

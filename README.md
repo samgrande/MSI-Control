@@ -1,4 +1,4 @@
-# MSI Control Center
+# MSI Control
 
 A Qt Quick (QML) control panel for MSI laptops: live temperatures and fan
 speeds, performance profiles, battery charge limits, custom fan curves, and
@@ -114,10 +114,10 @@ sudo ./uninstall.sh
 
 ### 3. Launch
 
-Start **MSI Control Center** from your application menu, or run:
+Start **MSI Control** from your application menu, or run:
 
 ```bash
-mcontrolcenter
+msi-control
 ```
 
 If controls are disabled right after installation, log out and back in so the
@@ -126,12 +126,12 @@ D-Bus helper service is activated, or reboot to make sure the driver is loaded.
 ## Build from source
 
 ```bash
-cmake -S MControlCenter-src -B build -DCMAKE_BUILD_TYPE=Release
+cmake -S msi-control-src -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 ```
 
-The executable is `build/mcontrolcenter`; the privileged D-Bus helper is
-`build/helper/mcontrolcenter-helper`.
+The executable is `build/msi-control`; the privileged D-Bus helper is
+`build/helper/msi-control-helper`.
 
 To create a portable, self-contained folder plus tarball (app, helper, desktop
 file, icon, install scripts):
@@ -141,7 +141,7 @@ file, icon, install scripts):
 ```
 
 To run from the build directory without installing, the helper must already be
-installed (or start `build/helper/mcontrolcenter-helper` once as root), because
+installed (or start `build/helper/msi-control-helper` once as root), because
 the app talks to it over the system bus.
 
 ### Offscreen rendering / CI
@@ -154,7 +154,7 @@ QT_QPA_PLATFORM=offscreen \
 MCC_SCREENSHOT=/tmp/overview.png \
 MCC_SCREENSHOT_TAB=0 \
 MCC_SCREENSHOT_SIZE=1200x760 \
-./build/mcontrolcenter
+./build/msi-control
 ```
 
 `MCC_SCREENSHOT_TAB` is 0–4 for Overview, Battery, Fan control, Keyboard and
@@ -174,13 +174,13 @@ From a Qt-enabled Developer PowerShell:
 ```
 
 The script configures with `-DMCC_UI_PREVIEW=ON`, builds a release binary, runs
-`windeployqt`, and produces `dist\MControlCenter-windows-x64.zip`. See
+`windeployqt`, and produces `dist\MSI-Control-<version>-windows-x64.zip`. See
 [`packaging/windows/README.md`](packaging/windows/README.md) for details.
 
 ## Repository layout
 
 ```
-MControlCenter-src/   Application source (Qt Quick UI + C++ backend)
+msi-control-src/   Application source (Qt Quick UI + C++ backend)
   src/qml/            QML pages and reusable components
   src/                controller, D-Bus helper client, EC access
   resources/          desktop entry, AppStream metadata, icon
@@ -207,7 +207,7 @@ uninstall.sh          Removes the installed app and driver
 
 ## License
 
-- Application (`MControlCenter-src/`): GPL-3.0-or-later — see [LICENSE](LICENSE).
+- Application (`msi-control-src/`): GPL-3.0-or-later — see [LICENSE](LICENSE).
 - Driver (`msi-ec/`): GPL-2.0 — see [msi-ec/LICENSE](msi-ec/LICENSE).
 
 ## Credits

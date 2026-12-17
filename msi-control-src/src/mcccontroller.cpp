@@ -1,4 +1,4 @@
-/* QML controller for MControlCenter
+/* QML controller for MSI Control
  *
  * Thin bridge between the existing hardware/DBus backend and the Qt Quick UI.
  * All EC access still goes through Operate/Helper/MsiEcHelper.
@@ -289,8 +289,8 @@ QVariantList MccController::fan2Speeds() const { return toVariantList(m_fan2Spee
 QVariantList MccController::fan2Temps() const { return toVariantList(m_fan2Temps); }
 
 QString MccController::appVersion() const {
-#ifdef MControlCenter_VERSION
-    return QStringLiteral(MControlCenter_VERSION);
+#ifdef MSI_CONTROL_VERSION
+    return QStringLiteral(MSI_CONTROL_VERSION);
 #else
     return QStringLiteral("unknown");
 #endif
