@@ -168,14 +168,6 @@ int main(int argc, char *argv[]) {
                        settings.getValue("MainWindow/Height").toInt());
     }
 
-    QObject::connect(window, &QQuickWindow::closing, window,
-                     [window, screenshotMode, selfTestMode]() {
-        if (screenshotMode || selfTestMode)
-            return;
-        Settings::setValue("MainWindow/Width", window->width());
-        Settings::setValue("MainWindow/Height", window->height());
-    });
-
     QPointer<QQuickWindow> windowGuard(window);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app,
                      [windowGuard, screenshotMode, selfTestMode]() {
