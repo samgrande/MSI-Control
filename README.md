@@ -65,7 +65,8 @@ require the driver.
   sudo apt install build-essential cmake dkms \
       qt6-base-dev qt6-declarative-dev qt6-tools-dev \
       qml6-module-qtquick qml6-module-qtquick-controls \
-      qml6-module-qtquick-layouts qml6-module-qtquick-window
+      qml6-module-qtquick-layouts qml6-module-qtquick-window \
+      qml6-module-qtqml-workerscript qml6-module-qtquick-templates
   ```
 
   On Fedora: `qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qttools-devel
