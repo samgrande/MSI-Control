@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install dependencies
         run: |
@@ -17,7 +17,9 @@ jobs:
             build-essential cmake \
             qt6-base-dev qt6-declarative-dev qt6-tools-dev \
             qml6-module-qtquick qml6-module-qtquick-controls \
-            qml6-module-qtquick-layouts qml6-module-qtquick-window
+            qml6-module-qtquick-layouts qml6-module-qtquick-window \
+            qml6-module-qtqml-workerscript \
+            qml6-module-qtquick-templates
 
       - name: Configure
         run: cmake -S msi-control-src -B build -DCMAKE_BUILD_TYPE=Release
@@ -36,7 +38,7 @@ jobs:
             ./build/msi-control
           done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: screenshots
           path: artifacts
