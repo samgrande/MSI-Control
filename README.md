@@ -75,7 +75,31 @@ require the driver.
 
 ## Install on Linux
 
-### 1. Install the `msi-ec` driver
+### Option A — install the release bundle (app + driver)
+
+Each release provides `MSI-Control-<version>-linux-x86_64.tar.gz`, which bundles
+the application, the privileged D-Bus helper, **and the `msi-ec` driver source**.
+Extract it and run the installer as root:
+
+```bash
+tar -xzf MSI-Control-<version>-linux-x86_64.tar.gz
+cd MSI-Control-<version>-linux-x86_64
+sudo ./install.sh                 # install app and driver
+# or: sudo ./install.sh --app-only
+# or: sudo ./install.sh --driver-only
+```
+
+`install.sh` installs the app/helper/desktop files and builds/loads the bundled
+`msi-ec` module through DKMS for your running kernel (installing DKMS and
+kernel headers when needed). Uninstall the bundle with:
+
+```bash
+sudo ./uninstall.sh
+```
+
+### Option B — build and install from source
+
+#### 1. Install the `msi-ec` driver
 
 The bundled driver is built and installed through DKMS:
 
@@ -94,7 +118,7 @@ Verify the driver is live:
 cat /sys/devices/platform/msi-ec/fw_version
 ```
 
-### 2. Build and install the app
+#### 2. Build and install the app
 
 ```bash
 ./packaging/linux/build.sh
@@ -113,7 +137,7 @@ Uninstall either part with:
 sudo ./uninstall.sh
 ```
 
-### 3. Launch
+#### 3. Launch
 
 Start **MSI Control** from your application menu, or run:
 
@@ -134,12 +158,16 @@ cmake --build build -j"$(nproc)"
 The executable is `build/msi-control`; the privileged D-Bus helper is
 `build/helper/msi-control-helper`.
 
-To create a portable, self-contained folder plus tarball (app, helper, desktop
-file, icon, install scripts):
+To create a portable, self-contained folder plus tarball (app, helper, bundled
+`msi-ec` driver, desktop file, icon, combined install/uninstall scripts):
 
 ```bash
 ./packaging/linux/package.sh
 ```
+
+The output is `dist/MSI-Control-<version>-linux-x86_64.tar.gz`. The driver is
+shipped as source and compiled against the target machine's kernel by DKMS when
+`install.sh` runs; a kernel module cannot be prebuilt for an unknown kernel.
 
 To run from the build directory without installing, the helper must already be
 installed (or start `build/helper/msi-control-helper` once as root), because
@@ -163,9 +191,15 @@ About.
 
 ## Windows (UI preview)
 
-Windows has no `msi-ec`/D-Bus backend, so the Windows build is a **layout and
-interaction preview**: the interface runs, but the EC reports offline and
-hardware controls are disabled.
+The `msi-ec` driver is a **Linux kernel module** and depends on Linux sysfs and
+D-Bus, so it cannot be built, bundled, or loaded on Windows. There is no
+Windows hardware driver in this project; a real Windows hardware backend would
+require a separate Windows kernel driver/EC interface.
+
+The Windows build is therefore a **layout and interaction preview only**: the
+Qt Quick interface runs, but the EC reports offline and hardware controls are
+disabled. Release assets are named
+`MSI-Control-<version>-windows-x64-ui-preview.zip` to make this clear.
 
 Prerequisites: Windows 10/11, Qt 6.5+ for MSVC (or MinGW), CMake, and Ninja.
 From a Qt-enabled Developer PowerShell:
@@ -175,8 +209,21 @@ From a Qt-enabled Developer PowerShell:
 ```
 
 The script configures with `-DMCC_UI_PREVIEW=ON`, builds a release binary, runs
-`windeployqt`, and produces `dist\MSI-Control-<version>-windows-x64.zip`. See
-[`packaging/windows/README.md`](packaging/windows/README.md) for details.
+`windeployqt`, and produces `dist\MSI-Control-<version>-windows-x64-ui-preview.zip`.
+See [`packaging/windows/README.md`](packaging/windows/README.md) for details.
+
+## Releases (GitHub Actions)
+
+The [`Release`](.github/workflows/release.yml) workflow runs when a GitHub
+release is published. It builds:
+
+- **Linux**: the application + helper + bundled `msi-ec` driver tarball
+  (`MSI-Control-<version>-linux-x86_64.tar.gz`), and
+- **Windows**: the self-contained UI preview
+  (`MSI-Control-<version>-windows-x64-ui-preview.zip`).
+
+Both archives plus `SHA256SUMS.txt` are attached to the published release.
+Publish a release from the GitHub UI (tag it, e.g. `v0.5.2`) to trigger it.
 
 ## Repository layout
 

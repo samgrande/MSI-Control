@@ -4,7 +4,20 @@
 #   sudo ./packaging/linux/install-driver.sh
 set -euo pipefail
 
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
+if [[ -n ${MSI_EC_DIR:-} ]]; then
+    DRIVER_DIR="$MSI_EC_DIR"
+elif [[ -d "$SCRIPT_DIR/driver/msi-ec" ]]; then
+    DRIVER_DIR="$SCRIPT_DIR/driver/msi-ec"
+elif [[ -d "$SCRIPT_DIR/msi-ec" ]]; then
+    DRIVER_DIR="$SCRIPT_DIR/msi-ec"
+elif [[ -d "$ROOT/msi-ec" ]]; then
+    DRIVER_DIR="$ROOT/msi-ec"
+else
+    echo "ERROR: cannot find the bundled msi-ec driver directory" >&2
+    exit 1
+fi
 KVER=$(uname -r)
 
 if [[ $EUID -ne 0 ]]; then
@@ -47,7 +60,7 @@ EOF
 fi
 
 echo "==> Building and installing msi-ec with DKMS"
-cd "$ROOT/msi-ec"
+cd "$DRIVER_DIR"
 make dkms-install
 
 echo "==> Loading the module"

@@ -1,5 +1,7 @@
 # Build output
 /build/
+/build-preview/
+/build-windows/
 /MControlCenter-build/
 /MControlCenter-asan/
 /dist/

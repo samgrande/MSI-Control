@@ -121,7 +121,9 @@ Item {
             const raw = root.from + r * (root.to - root.from)
             const snapped = root.from
                             + Math.round((raw - root.from) / Math.max(1, root.step)) * root.step
-            root.moved(Math.max(root.from, Math.min(root.to, snapped)))
+            const next = Math.max(root.from, Math.min(root.to, snapped))
+            if (next !== root.value)
+                root.moved(next)
         }
 
         onPressed: (m) => updateFromX(m.x)

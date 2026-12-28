@@ -1,0 +1,114 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: Linux bundle (app + msi-ec driver)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake \
+            qt6-base-dev qt6-declarative-dev qt6-tools-dev \
+            qml6-module-qtquick qml6-module-qtquick-controls \
+            qml6-module-qtquick-layouts qml6-module-qtquick-window
+
+      - name: Build application and helper
+        run: ./packaging/linux/build.sh
+
+      - name: Package combined bundle
+        run: ./packaging/linux/package.sh
+
+      - name: Verify bundle contains app and driver
+        run: |
+          tarball=$(find dist -maxdepth 1 -name 'MSI-Control-*-linux-x86_64.tar.gz' -print -quit)
+          test -n "$tarball"
+          echo "Bundle: $tarball"
+          listing=$(tar -tzf "$tarball")
+          echo "$listing"
+          echo "$listing" | grep -q '/app/msi-control$'
+          echo "$listing" | grep -q '/app/msi-control-helper$'
+          echo "$listing" | grep -q '/driver/msi-ec/msi-ec.c$'
+          echo "$listing" | grep -q '/driver/msi-ec/dkms.conf$'
+          echo "$listing" | grep -q '/install.sh$'
+          echo "$listing" | grep -q '/install-driver.sh$'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: dist/MSI-Control-*-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: Windows UI preview
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Build and package UI preview
+        shell: pwsh
+        run: |
+          .\packaging\windows\build.ps1 `
+            -QtDir $env:QT_ROOT_DIR `
+            -Generator "Visual Studio 17 2022" `
+            -Config Release
+
+      - name: Verify package
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist -Filter 'MSI-Control-*-windows-x64-ui-preview.zip' |
+            Select-Object -First 1
+          if (-not $zip) { throw "Windows package was not created" }
+          Write-Host "Package: $($zip.FullName)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview
+          path: dist/MSI-Control-*-windows-x64-ui-preview.zip
+          if-no-files-found: error
+
+  publish:
+    name: Publish release assets
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate checksums
+        run: |
+          cd release-assets
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' |
+            sort | xargs sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish assets to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: release-assets/*
+          fail_on_unmatched_files: true

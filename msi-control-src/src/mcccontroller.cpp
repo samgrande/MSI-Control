@@ -62,10 +62,11 @@ void MccController::loadInitial() {
     Settings settings;
 
     m_msiEcLoaded = m_op.isMsiEcLoaded();
+    const bool ecSysLoaded = m_op.isEcSysModuleLoaded();
 
-    if (m_op.isMsiEcLoaded() || m_op.isEcSysModuleLoaded()) {
-        m_op.doProbe();
+    if (m_msiEcLoaded || ecSysLoaded) {
         (void) m_op.updateEcData();
+        m_op.doProbe();
         m_op.loadSettings();
         m_ecInitialized = true;
     }
@@ -120,8 +121,8 @@ void MccController::updateAll() {
     m_ecOffline = !loaded;
     if (loaded) {
         if (!m_ecInitialized) {
-            m_op.doProbe();
             (void) m_op.updateEcData();
+            m_op.doProbe();
             m_op.loadSettings();
             m_ecInitialized = true;
         }
@@ -363,17 +364,25 @@ void MccController::setFnSuperSwap(bool on) {
 void MccController::setKeyboardBrightness(int value) {
     if (m_ecOffline || !m_op.isKeyboardBacklightSupport())
         return;
-    m_op.setKeyboardBrightness(std::clamp(value, 0, 3));
-    (void) m_op.updateEcData();
-    updateAll();
+    const int clamped = std::clamp(value, 0, 3);
+    if (clamped == m_kbBrightness)
+        return;
+    m_op.setKeyboardBrightness(clamped);
+    m_kbBrightness = clamped;
+    emit keyboardChanged();
+    m_op.updateEcDataAsync();
 }
 
 void MccController::setKeyboardBacklightMode(int idx) {
     if (m_ecOffline || !m_op.isKeyboardBacklightModeSupport())
         return;
-    m_op.setKeyboardBacklightMode(idx == 1 ? 1 : 0);
-    (void) m_op.updateEcData();
-    updateAll();
+    const int mode = idx == 1 ? 1 : 0;
+    if (mode == m_kbMode)
+        return;
+    m_op.setKeyboardBacklightMode(mode);
+    m_kbMode = mode;
+    emit keyboardChanged();
+    m_op.updateEcDataAsync();
 }
 
 void MccController::setAdvancedFanEnabled(bool on) {

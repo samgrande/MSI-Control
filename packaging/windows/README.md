@@ -25,10 +25,10 @@ The script:
    automatically on `WIN32`),
 2. builds a release `msi-control.exe`,
 3. runs `windeployqt`, and
-4. writes `dist\MSI-Control-<version>-windows-x64.zip`.
+4. writes `dist\MSI-Control-<version>-windows-x64-ui-preview.zip`.
 
-Run `dist\MSI-Control-<version>-windows-x64\msi-control.exe` directly;
-the ZIP is self-contained and can be shared as a preview.
+Run `dist\MSI-Control-<version>-windows-x64-ui-preview\msi-control.exe`
+directly; the ZIP is self-contained and can be shared as a preview.
 
 ## How the preview works
 
@@ -49,4 +49,7 @@ cmake --build build-preview -j"$(nproc)"
 
 - No fan, battery, keyboard backlight, or profile control.
 - The status chip always shows `EC OFFLINE`.
+- The Linux `msi-ec` kernel driver cannot be bundled or loaded on Windows.
+  Release ZIPs are named `*-windows-x64-ui-preview.zip` to avoid implying
+  hardware support.
 - For real hardware control use Linux with the bundled `msi-ec` driver.

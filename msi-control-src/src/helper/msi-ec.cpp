@@ -48,8 +48,10 @@ const QString msi_ec_kbd_backlight_brightness = "/sys/class/leds/msiacpi::kbd_ba
 
 QString MsiEc::readFile(QString path) const {
     if (QFile file(path); file.exists() && file.open(QIODevice::ReadOnly)) {
-        // Remove only the last '\n'
-        return file.readAll().chopped(1);
+        QByteArray data = file.readAll();
+        if (data.endsWith('\n'))
+            data.chop(1);
+        return QString::fromUtf8(data);
     }
     return "";
 }
