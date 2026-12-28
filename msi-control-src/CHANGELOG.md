@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## [0.5.2] 2026-12-28
 
 - Renamed the application to MSI Control.
 - Added a Linux-only release pipeline: a linuxdeploy AppImage with embedded
