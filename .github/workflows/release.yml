@@ -1,116 +1,192 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  linux:
-    name: Linux bundle (app + msi-ec driver)
+  release:
+    name: Build and publish Linux release
     runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential cmake \
+            build-essential cmake dkms \
             qt6-base-dev qt6-declarative-dev qt6-tools-dev \
             qml6-module-qtquick qml6-module-qtquick-controls \
             qml6-module-qtquick-layouts qml6-module-qtquick-window \
-          qml6-module-qtqml-workerscript \
-          qml6-module-qtquick-templates
+            qml6-module-qtqml-workerscript qml6-module-qtquick-templates \
+            zsync
+
+      - name: Read version and verify tag
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^project(MSIControl VERSION \([0-9][0-9.]*\).*/\1/p' msi-control-src/CMakeLists.txt)
+          test -n "$version"
+          tag="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Building MSI Control $version for tag $GITHUB_REF_NAME"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::CMake project version ($version) does not match tag (${GITHUB_REF_NAME}). Bump project(MSIControl VERSION ...) first."
+            exit 1
+          fi
+
+      - name: Check allowlist freshness
+        run: python3 packaging/linux/generate_allowed_firmware.py --check
+
+      - name: Download linuxdeploy tools
+        run: |
+          set -euo pipefail
+          mkdir -p .linuxdeploy-tools
+          curl -fL --retry 3 -o .linuxdeploy-tools/linuxdeploy \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -fL --retry 3 -o .linuxdeploy-tools/linuxdeploy-plugin-qt \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          curl -fL --retry 3 -o .linuxdeploy-tools/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x .linuxdeploy-tools/*
 
       - name: Build application and helper
         run: ./packaging/linux/build.sh
 
-      - name: Package combined bundle
+      - name: Package tarball bundle
         run: ./packaging/linux/package.sh
 
-      - name: Verify bundle contains app and driver
+      - name: Verify tarball contents
         run: |
-          tarball=$(find dist -maxdepth 1 -name 'MSI-Control-*-linux-x86_64.tar.gz' -print -quit)
-          test -n "$tarball"
-          echo "Bundle: $tarball"
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          tarball="dist/MSI-Control-${version}-linux-x86_64.tar.gz"
+          test -f "$tarball"
           listing=$(tar -tzf "$tarball")
           echo "$listing"
-          echo "$listing" | grep -q '/app/msi-control$'
-          echo "$listing" | grep -q '/app/msi-control-helper$'
-          echo "$listing" | grep -q '/driver/msi-ec/msi-ec.c$'
-          echo "$listing" | grep -q '/driver/msi-ec/dkms.conf$'
-          echo "$listing" | grep -q '/install.sh$'
-          echo "$listing" | grep -q '/install-driver.sh$'
+          for path in \
+            '/app/msi-control$' \
+            '/usr/share/msi-control/msi-control-helper$' \
+            '/usr/share/msi-control/install-all.sh$' \
+            '/usr/share/msi-control/uninstall-all.sh$' \
+            '/usr/share/msi-control/allowed-firmware.txt$' \
+            '/usr/share/msi-control/driver/msi-ec/msi-ec.c$' \
+            '/usr/share/msi-control/driver/msi-ec/dkms.conf$' \
+            '/install.sh$' \
+            '/uninstall.sh$'; do
+            echo "$listing" | grep -q "$path"
+          done
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-bundle
-          path: dist/MSI-Control-*-linux-x86_64.tar.gz
-          if-no-files-found: error
-
-  windows:
-    name: Windows UI preview
-    runs-on: windows-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.8.3'
-          host: windows
-          target: desktop
-          arch: win64_msvc2022_64
-          cache: true
-
-      - name: Build and package UI preview
-        shell: pwsh
+      - name: Build AppImage and zsync
+        env:
+          LINUXDEPLOY: ${{ github.workspace }}/.linuxdeploy-tools/linuxdeploy
+          LINUXDEPLOY_PLUGIN_QT: ${{ github.workspace }}/.linuxdeploy-tools/linuxdeploy-plugin-qt
+          APPIMAGETOOL: ${{ github.workspace }}/.linuxdeploy-tools/appimagetool
         run: |
-          .\packaging\windows\build.ps1 `
-            -QtDir $env:QT_ROOT_DIR `
-            -Generator "Visual Studio 17 2022" `
-            -Config Release
+          set -euo pipefail
+          export PATH="$PWD/.linuxdeploy-tools:$PATH"
+          ./packaging/linux/build-appimage.sh
+          version="${{ steps.version.outputs.version }}"
+          appimage="dist/MSI-Control-${version}-x86_64.AppImage"
+          test -x "$appimage"
+          test -s "$appimage"
+          test -s "$appimage.zsync"
+          grep -aqF 'gh-releases-zsync|samgrande|MSI-Control|latest|MSI-Control-*.AppImage.zsync' "$appimage"
+          ls -lh "$appimage" "$appimage.zsync"
 
-      - name: Verify package
-        shell: pwsh
+      - name: Smoke-test AppImage
         run: |
-          $zip = Get-ChildItem dist -Filter 'MSI-Control-*-windows-x64-ui-preview.zip' |
-            Select-Object -First 1
-          if (-not $zip) { throw "Windows package was not created" }
-          Write-Host "Package: $($zip.FullName)"
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          ./packaging/linux/smoke-test-appimage.sh \
+            "dist/MSI-Control-${version}-x86_64.AppImage" \
+            smoke-screenshots
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload smoke-test screenshots
+        uses: actions/upload-artifact@v4
         with:
-          name: windows-preview
-          path: dist/MSI-Control-*-windows-x64-ui-preview.zip
+          name: appimage-smoke-screenshots
+          path: smoke-screenshots/*.png
           if-no-files-found: error
-
-  publish:
-    name: Publish release assets
-    needs: [linux, windows]
-    runs-on: ubuntu-24.04
-
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: release-assets
-          merge-multiple: true
 
       - name: Generate checksums
         run: |
-          cd release-assets
-          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' |
-            sort | xargs sha256sum > SHA256SUMS.txt
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          cd dist
+          rm -f SHA256SUMS.txt
+          sha256sum \
+            "MSI-Control-${version}-x86_64.AppImage" \
+            "MSI-Control-${version}-x86_64.AppImage.zsync" \
+            "MSI-Control-${version}-linux-x86_64.tar.gz" \
+            > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      - name: Publish assets to GitHub Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name }}
-          files: release-assets/*
+          tag_name: ${{ github.ref_name }}
+          name: MSI Control ${{ steps.version.outputs.version }}
+          body: |
+            ## MSI Control ${{ steps.version.outputs.version }}
+
+            One-click Linux release: the AppImage checks your MSI laptop and EC
+            firmware before offering to install the bundled `msi-ec` driver and
+            privileged helper.
+
+            ### Downloads
+
+            - `MSI-Control-${{ steps.version.outputs.version }}-x86_64.AppImage`
+              — recommended download. Make it executable and run it.
+            - `MSI-Control-${{ steps.version.outputs.version }}-x86_64.AppImage.zsync`
+              — update metadata for AppImageUpdate.
+            - `MSI-Control-${{ steps.version.outputs.version }}-linux-x86_64.tar.gz`
+              — manual/tarball install (`sudo ./install.sh`).
+            - `SHA256SUMS.txt` — checksums for all assets.
+
+            ### First launch
+
+            1. `chmod +x MSI-Control-${{ steps.version.outputs.version }}-x86_64.AppImage`
+            2. Run `./MSI-Control-${{ steps.version.outputs.version }}-x86_64.AppImage`
+            3. On a supported MSI laptop, the Setup screen installs the driver and
+               helper after administrator authentication. You can choose
+               **Not now** to keep the app in read-only mode.
+            4. Reboot if setup still appears; on Secure Boot systems enroll the
+               DKMS MOK key as shown on the Setup screen.
+
+            ### FUSE fallback
+
+            If the AppImage cannot mount on your system (missing FUSE 2 library),
+            run it with:
+
+            ```bash
+            ./MSI-Control-${{ steps.version.outputs.version }}-x86_64.AppImage --appimage-extract-and-run
+            ```
+
+            ### Unsupported hardware or firmware
+
+            The app only offers installation when the DMI vendor is MSI and the
+            EC firmware is in the bundled `msi-ec` allowlist. Otherwise it shows
+            the device-check screen with diagnostics, a diagnostics copy button
+            and a support request link — no driver is installed automatically.
+
+            To remove the driver and helper later, open **About → Remove driver
+            and helper** and authenticate; delete the AppImage file to remove the
+            app itself. Full help:
+            https://github.com/samgrande/MSI-Control#readme
+          files: |
+            dist/MSI-Control-${{ steps.version.outputs.version }}-x86_64.AppImage
+            dist/MSI-Control-${{ steps.version.outputs.version }}-x86_64.AppImage.zsync
+            dist/MSI-Control-${{ steps.version.outputs.version }}-linux-x86_64.tar.gz
+            dist/SHA256SUMS.txt
           fail_on_unmatched_files: true
