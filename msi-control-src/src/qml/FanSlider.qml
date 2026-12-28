@@ -65,7 +65,7 @@ ColumnLayout {
                     visible: root.showTempButtons
                     Layout.preferredWidth: Theme.fanTempButtonSize
                     horizontalAlignment: Text.AlignHCenter
-                    text: "−"
+                    text: Strings.minusSign
                     color: root.temp > root.tempMin ? Theme.text : Theme.disabledText
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.labelFontSize
@@ -109,7 +109,7 @@ ColumnLayout {
                     visible: root.showTempButtons
                     Layout.preferredWidth: Theme.fanTempButtonSize
                     horizontalAlignment: Text.AlignHCenter
-                    text: "+"
+                    text: Strings.plusSign
                     color: root.temp < root.tempMax ? Theme.text : Theme.disabledText
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.labelFontSize
@@ -225,7 +225,7 @@ ColumnLayout {
             Text {
                 id: bubbleLabel
                 anchors.centerIn: parent
-                text: root.value + "%"
+                text: Strings.percent(root.value)
                 color: Theme.selectedText
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.labelFontSize
@@ -240,7 +240,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         Layout.preferredHeight: Theme.rowTitleLineHeight
         verticalAlignment: Text.AlignVCenter
-        text: root.value + "%"
+        text: Strings.percent(root.value)
         color: Theme.text
         font.family: Theme.fontBody
         font.pixelSize: Theme.rowTitleFontSize

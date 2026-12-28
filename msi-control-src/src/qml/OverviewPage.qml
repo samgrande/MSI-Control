@@ -27,9 +27,9 @@ PageScroll {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             Layout.minimumWidth: Theme.statCardMinWidth
-            label: "CPU TEMP"
-            value: mcc.cpuTemp < 0 ? "-" : String(mcc.cpuTemp)
-            unit: mcc.cpuTemp < 0 ? "" : "°C"
+            label: Strings.statCpuTemp
+            value: mcc.cpuTemp < 0 ? Strings.dash : String(mcc.cpuTemp)
+            unit: mcc.cpuTemp < 0 ? "" : Strings.celsiusUnit
             progress: mcc.cpuTemp < 0 ? 0 : mcc.cpuTemp / Theme.tempMaxC
             accent: root.cpuHot
         }
@@ -39,9 +39,10 @@ PageScroll {
             Layout.preferredWidth: 1
             Layout.minimumWidth: Theme.statCardMinWidth
             visible: mcc.gpuTempAvailable
-            label: "GPU TEMP"
-            value: !mcc.gpuTempAvailable ? "-" : (mcc.gpuTemp === 0 ? "OFF" : String(mcc.gpuTemp))
-            unit: (!mcc.gpuTempAvailable || mcc.gpuTemp <= 0) ? "" : "°C"
+            label: Strings.statGpuTemp
+            value: !mcc.gpuTempAvailable ? Strings.dash
+                                           : (mcc.gpuTemp === 0 ? Strings.offState : String(mcc.gpuTemp))
+            unit: (!mcc.gpuTempAvailable || mcc.gpuTemp <= 0) ? "" : Strings.celsiusUnit
             progress: (!mcc.gpuTempAvailable || mcc.gpuTemp <= 0) ? 0 : mcc.gpuTemp / Theme.tempMaxC
             accent: root.gpuHot
         }
@@ -50,9 +51,10 @@ PageScroll {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             Layout.minimumWidth: Theme.statCardMinWidth
-            label: "CPU FAN"
-            value: mcc.fan1Rpm <= 0 ? "OFF" : String(mcc.fan1Rpm)
-            unit: mcc.fan1Rpm <= 0 ? "" : "rpm"
+            label: Strings.statCpuFan
+            value: mcc.fan1Rpm < 0 ? Strings.dash
+                                    : (mcc.fan1Rpm === 0 ? Strings.offState : String(mcc.fan1Rpm))
+            unit: mcc.fan1Rpm <= 0 ? "" : Strings.rpmUnit
             progress: mcc.fan1Rpm <= 0 ? 0 : mcc.fan1Rpm / Theme.fanMaxRpm
         }
 
@@ -61,9 +63,12 @@ PageScroll {
             Layout.preferredWidth: 1
             Layout.minimumWidth: Theme.statCardMinWidth
             visible: mcc.gpuFanAvailable
-            label: "GPU FAN"
-            value: !mcc.gpuFanAvailable ? "-" : (mcc.fan2Rpm <= 0 ? "OFF" : String(mcc.fan2Rpm))
-            unit: (!mcc.gpuFanAvailable || mcc.fan2Rpm <= 0) ? "" : "rpm"
+            label: Strings.statGpuFan
+            value: !mcc.gpuFanAvailable ? Strings.dash
+                                         : (mcc.fan2Rpm < 0 ? Strings.dash
+                                                            : (mcc.fan2Rpm === 0 ? Strings.offState
+                                                                                 : String(mcc.fan2Rpm)))
+            unit: (!mcc.gpuFanAvailable || mcc.fan2Rpm <= 0) ? "" : Strings.rpmUnit
             progress: (!mcc.gpuFanAvailable || mcc.fan2Rpm <= 0) ? 0 : mcc.fan2Rpm / Theme.fanMaxRpm
         }
 
@@ -71,15 +76,15 @@ PageScroll {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             Layout.minimumWidth: Theme.statCardMinWidth
-            label: "BATTERY"
-            value: mcc.batteryCharge < 0 ? "-" : String(mcc.batteryCharge)
-            unit: mcc.batteryCharge < 0 ? "" : "%"
+            label: Strings.statBattery
+            value: mcc.batteryCharge < 0 ? Strings.dash : String(mcc.batteryCharge)
+            unit: mcc.batteryCharge < 0 ? "" : Strings.percentSymbol
             progress: mcc.batteryCharge < 0 ? 0 : mcc.batteryCharge / Theme.percentMax
             marker: mcc.batteryThresholdSupported
                     ? mcc.batteryThreshold / Theme.percentMax
                     : -1
             markerLabel: mcc.batteryThresholdSupported
-                    ? "LIMIT " + mcc.batteryThreshold + "%"
+                    ? Strings.batteryLimitMarker(mcc.batteryThreshold)
                     : ""
         }
     }
@@ -106,16 +111,21 @@ PageScroll {
 
                 SectionLabel {
                     Layout.fillWidth: true
-                    text: "Performance profile"
-                    elide: Text.ElideRight
+                    text: Strings.powerModeSection
                 }
 
                 SegmentedControl {
                     Layout.fillWidth: true
-                    items: ["Performance", "Balanced", "Silent", "Super battery"]
+                    items: Strings.powerModes
                     currentIndex: mcc.userMode
                     enabled: mcc.userModeSelectable
                     onActivated: (index) => mcc.setUserModeIndex(index)
+                }
+
+                SubLabel {
+                    Layout.fillWidth: true
+                    text: Strings.powerModeHint(mcc.userMode)
+                    wrapMode: Text.WordWrap
                 }
 
                 RowLayout {
@@ -124,7 +134,7 @@ PageScroll {
 
                     SectionLabel {
                         Layout.alignment: Qt.AlignBaseline
-                        text: "Fan mode"
+                        text: Strings.fanModeLabel
                     }
 
                     Item { Layout.fillWidth: true }
@@ -133,14 +143,15 @@ PageScroll {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignBaseline
                         horizontalAlignment: Text.AlignRight
-                        text: mcc.fanModeText
+                        text: mcc.advancedFanEnabled ? Strings.fanModeCustom
+                                                     : Strings.fanModeAutomatic
                         color: Theme.text
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.rowTitleFontSize
                         lineHeightMode: Text.FixedHeight
                         lineHeight: Theme.rowTitleLineHeight
-                        Layout.preferredHeight: Theme.rowTitleLineHeight
-                        elide: Text.ElideRight
+                        wrapMode: Text.WordWrap
+                        Layout.preferredHeight: Math.max(1, lineCount) * Theme.rowTitleLineHeight
                     }
                 }
 
@@ -152,8 +163,8 @@ PageScroll {
 
                 ToggleRow {
                     Layout.fillWidth: true
-                    label: "Cooler Boost"
-                    detail: "Maximum fan speed override"
+                    label: Strings.coolerBoostLabel
+                    detail: Strings.coolerBoostDetail
                     checked: mcc.coolerBoost
                     onToggled: (value) => mcc.setCoolerBoost(value)
                 }
@@ -163,7 +174,7 @@ PageScroll {
                 Text {
                     Layout.fillWidth: true
                     Layout.topMargin: 0
-                    text: "PROFILE CHANGES APPLY TO THE EC IMMEDIATELY"
+                    text: Strings.overviewFootnote
                     color: Theme.label
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.noteFontSize
@@ -188,14 +199,13 @@ PageScroll {
 
                 SectionLabel {
                     Layout.fillWidth: true
-                    text: "Quick toggles"
-                    elide: Text.ElideRight
+                    text: Strings.quickTogglesSection
                 }
 
                 ToggleRow {
                     Layout.fillWidth: true
-                    label: "Webcam"
-                    detail: mcc.webCamSupported ? "Camera power" : "Not supported on this device"
+                    label: Strings.cameraLabel
+                    detail: mcc.webCamSupported ? Strings.cameraDetail : Strings.unsupported
                     checked: mcc.webCamOn
                     enabled: mcc.webCamSupported
                     onToggled: (value) => mcc.setWebCamOn(value)
@@ -203,8 +213,8 @@ PageScroll {
 
                 ToggleRow {
                     Layout.fillWidth: true
-                    label: "USB power share"
-                    detail: mcc.usbPowerShareSupported ? "Charge from the USB port" : "Not supported on this device"
+                    label: Strings.usbShareLabel
+                    detail: mcc.usbPowerShareSupported ? Strings.usbShareDetail : Strings.unsupported
                     checked: mcc.usbPowerShare
                     enabled: mcc.usbPowerShareSupported
                     onToggled: (value) => mcc.setUsbPowerShare(value)
@@ -212,8 +222,8 @@ PageScroll {
 
                 ToggleRow {
                     Layout.fillWidth: true
-                    label: "Fn / Super swap"
-                    detail: "Swap the Fn and Super keys"
+                    label: Strings.fnSwapLabel
+                    detail: Strings.fnSwapDetail
                     checked: mcc.fnSuperSwap
                     onToggled: (value) => mcc.setFnSuperSwap(value)
                 }

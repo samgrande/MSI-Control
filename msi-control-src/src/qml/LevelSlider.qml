@@ -24,7 +24,7 @@ Item {
 
     function levelLabel(index) {
         const level = from + index
-        return level <= 0 ? "OFF" : String(level)
+        return Strings.keyboardLevelLabel(level, tickCount)
     }
 
     activeFocusOnTab: enabled
@@ -70,7 +70,7 @@ Item {
         }
     }
 
-    // K1: OFF / 1 / 2 / 3 labels under the ticks, using the real level count.
+    // K1: state labels under the ticks, using the real level count.
     Repeater {
         model: root.tickCount
         delegate: Text {

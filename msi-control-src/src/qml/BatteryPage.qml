@@ -18,15 +18,15 @@ PageScroll {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             Layout.minimumWidth: Theme.statCardMinWidth
-            label: "BATTERY CHARGE"
-            value: mcc.batteryCharge < 0 ? "-" : String(mcc.batteryCharge)
-            unit: mcc.batteryCharge < 0 ? "" : "%"
+            label: Strings.statBatteryCharge
+            value: mcc.batteryCharge < 0 ? Strings.dash : String(mcc.batteryCharge)
+            unit: mcc.batteryCharge < 0 ? "" : Strings.percentSymbol
             progress: mcc.batteryCharge < 0 ? 0 : mcc.batteryCharge / Theme.percentMax
             marker: mcc.batteryThresholdSupported
                     ? mcc.batteryThreshold / Theme.percentMax
                     : -1
             markerLabel: mcc.batteryThresholdSupported
-                    ? "LIMIT " + mcc.batteryThreshold + "%"
+                    ? Strings.batteryLimitMarker(mcc.batteryThreshold)
                     : ""
         }
 
@@ -34,9 +34,9 @@ PageScroll {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             Layout.minimumWidth: Theme.statCardMinWidth
-            label: "CHARGE LIMIT"
-            value: mcc.batteryThresholdSupported ? String(mcc.batteryThreshold) : "-"
-            unit: mcc.batteryThresholdSupported ? "%" : ""
+            label: Strings.statChargeLimit
+            value: mcc.batteryThresholdSupported ? String(mcc.batteryThreshold) : Strings.dash
+            unit: mcc.batteryThresholdSupported ? Strings.percentSymbol : ""
             progress: mcc.batteryThresholdSupported ? mcc.batteryThreshold / Theme.percentMax : 0
             available: mcc.batteryThresholdSupported
         }
@@ -60,10 +60,10 @@ PageScroll {
                     Layout.alignment: Qt.AlignVCenter
                     spacing: Theme.rsMarginTop
 
-                    SectionLabel { text: "Charge limit" }
+                    SectionLabel { text: Strings.chargeLimitSection }
                     SubLabel {
                         Layout.fillWidth: true
-                        text: "Stop charging before the battery reaches 100%."
+                        text: Strings.chargeLimitDetail
                         wrapMode: Text.WordWrap
                     }
                 }
@@ -74,7 +74,7 @@ PageScroll {
                     from: 50
                     to: 100
                     step: 5
-                    suffix: "%"
+                    suffix: Strings.percentSymbol
                     // B4: the stepper only edits a Custom limit.
                     enabled: mcc.batteryThresholdSupported && mcc.batteryPreset === 3
                     onEdited: (v) => mcc.applyBatteryThreshold(v)
@@ -83,7 +83,7 @@ PageScroll {
 
             SegmentedControl {
                 Layout.fillWidth: true
-                items: ["100%", "80%", "60%", "Custom"]
+                items: Strings.batteryPresets
                 currentIndex: mcc.batteryPreset
                 enabled: mcc.batteryThresholdSupported
                 onActivated: (index) => {
@@ -98,7 +98,7 @@ PageScroll {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
         headerGap: Theme.autoProfilesGap
-        title: "Automatic profiles"
+        title: Strings.automaticModesTitle
 
         ColumnLayout {
             anchors.fill: parent
@@ -118,17 +118,24 @@ PageScroll {
 
                     ToggleRow {
                         Layout.fillWidth: true
-                        label: "Auto profiles on AC / battery"
-                        detail: "Uses UPower charger state"
+                        label: Strings.autoModeLabel
+                        detail: Strings.autoModeDetail
                         checked: mcc.autoAcDcEnabled
                         onToggled: (value) => mcc.setAutoAcDcEnabled(value)
                     }
 
-                    SectionLabel { text: "On battery" }
+                    SubLabel {
+                        Layout.fillWidth: true
+                        visible: mcc.autoPpdEnabled
+                        text: Strings.autoBlockedBySystem
+                        wrapMode: Text.WordWrap
+                    }
+
+                    SectionLabel { text: Strings.onBatterySection }
 
                     ProfileChoice {
                         Layout.fillWidth: true
-                        items: ["Performance", "Balanced", "Silent", "Super battery"]
+                        items: Strings.powerModes
                         currentIndex: mcc.userModeOnBattery
                         enabled: mcc.autoAcDcEnabled
                         onActivated: (index) => mcc.setUserModeOnBattery(index)
@@ -143,17 +150,24 @@ PageScroll {
 
                     ToggleRow {
                         Layout.fillWidth: true
-                        label: "Follow Power Profiles Daemon"
-                        detail: "Uses the system active profile"
+                        label: Strings.systemModeLabel
+                        detail: Strings.systemModeDetail
                         checked: mcc.autoPpdEnabled
                         onToggled: (value) => mcc.setAutoPpdEnabled(value)
                     }
 
-                    SectionLabel { text: "On charger" }
+                    SubLabel {
+                        Layout.fillWidth: true
+                        visible: mcc.autoAcDcEnabled
+                        text: Strings.systemBlockedByAuto
+                        wrapMode: Text.WordWrap
+                    }
+
+                    SectionLabel { text: Strings.pluggedInSection }
 
                     ProfileChoice {
                         Layout.fillWidth: true
-                        items: ["Performance", "Balanced", "Silent", "Super battery"]
+                        items: Strings.powerModes
                         currentIndex: mcc.userModeOnCharger
                         enabled: mcc.autoAcDcEnabled
                         onActivated: (index) => mcc.setUserModeOnCharger(index)
@@ -164,33 +178,31 @@ PageScroll {
             // B1: caption shown while the profile rows are disabled.
             Text {
                 Layout.fillWidth: true
-                visible: !mcc.autoAcDcEnabled
-                text: "ENABLE AUTO PROFILES TO CHOOSE"
+                visible: !mcc.autoAcDcEnabled && !mcc.autoPpdEnabled
+                text: Strings.enableAutoCaption
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.labelFontSize
                 font.letterSpacing: Theme.sublabelLetterSpacing
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Theme.labelLineHeight
-                Layout.preferredHeight: Theme.labelLineHeight
-                wrapMode: Text.NoWrap
-                elide: Text.ElideRight
+                Layout.preferredHeight: Math.max(1, lineCount) * Theme.labelLineHeight
+                wrapMode: Text.WordWrap
             }
 
             // B5: only shown while at least one automatic profile source is on.
             Text {
                 Layout.fillWidth: true
                 visible: mcc.autoAcDcEnabled || mcc.autoPpdEnabled
-                text: "PROFILES SWITCH AUTOMATICALLY WHEN THE CHARGER IS CONNECTED OR REMOVED"
+                text: mcc.autoPpdEnabled ? Strings.autoSystemCaption : Strings.autoPlugCaption
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.labelFontSize
                 font.letterSpacing: Theme.sublabelLetterSpacing
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Theme.labelLineHeight
-                Layout.preferredHeight: Theme.labelLineHeight
-                wrapMode: Text.NoWrap
-                elide: Text.ElideRight
+                Layout.preferredHeight: Math.max(1, lineCount) * Theme.labelLineHeight
+                wrapMode: Text.WordWrap
             }
         }
     }

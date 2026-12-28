@@ -11,12 +11,12 @@ ApplicationWindow {
     minimumHeight: Theme.windowMinHeight
     visible: true
     color: Theme.bg
-    title: "MSI Control"
+    title: Strings.appName
 
     property int currentTab: 0
 
-    readonly property var navLabels: ["Overview", "Battery", "Fan control", "Keyboard", "About"]
-    readonly property var pageEyebrows: ["LIVE / REALTIME", "CHARGE / POWER", "CURVE / EC", "BACKLIGHT / INPUT", "MSI CONTROL"]
+    readonly property var navLabels: Strings.navLabels
+    readonly property var pageEyebrows: Strings.pageEyebrows
 
     onClosing: mcc.quitApp()
     onCurrentTabChanged: pageFadeAnim.restart()
@@ -24,7 +24,7 @@ ApplicationWindow {
     Connections {
         target: mcc
         function onShowMessage(title, text) {
-            toast.toastText = text
+            toast.toastText = Strings.toastMessage(title, text)
             toast.visible = true
             toastTimer.restart()
         }
@@ -69,7 +69,7 @@ ApplicationWindow {
                     Text {
                         Layout.leftMargin: Theme.logoMarginLeft
                         Layout.bottomMargin: Theme.logoMarginBottom
-                        text: "MSI\nCONTROL"
+                        text: Strings.brandMark
                         color: Theme.text
                         font.family: Theme.fontDisplay
                         font.weight: Font.Black
@@ -90,7 +90,7 @@ ApplicationWindow {
                     Text {
                         Layout.leftMargin: Theme.subMarginLeft
                         Layout.bottomMargin: Theme.subMarginBottom
-                        text: "PERF / THERMALS"
+                        text: Strings.tagline
                         color: Theme.label
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.labelFontSize
@@ -116,10 +116,8 @@ ApplicationWindow {
 
                     StatusChip {
                         Layout.fillWidth: true
-                        // G4: offline chip reads NO EC with a hollow red dot.
-                        text: mcc.ecOffline
-                              ? "NO EC"
-                              : (mcc.statusText.length > 0 ? mcc.statusText : "MSI-EC")
+                        // G4: offline chip reads Not connected with a hollow red dot.
+                        text: mcc.ecOffline ? Strings.notConnected : Strings.connected
                         offline: mcc.ecOffline
                     }
                 }
@@ -215,7 +213,8 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.cardPad
-        width: Math.min(parent.width - Theme.cardPad * 2, toastLabel.implicitWidth + Theme.cardPad * 2)
+        width: Math.min(parent.width - Theme.cardPad * 2,
+                        Math.min(toastLabel.implicitWidth, Theme.toastMaxWidth) + Theme.cardPad * 2)
         height: toastLabel.implicitHeight + Theme.chipPadV * 2
         radius: Theme.pillRadius
         color: Theme.card
@@ -226,10 +225,13 @@ ApplicationWindow {
         Text {
             id: toastLabel
             anchors.centerIn: parent
+            width: Math.max(0, toast.width - Theme.cardPad * 2)
             text: toast.toastText
             color: Theme.text
             font.family: Theme.fontBody
             font.pixelSize: Theme.bodyFontSize
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
         }
     }
 

@@ -66,8 +66,8 @@ QtObject {
     readonly property int noteLineHeight: 16
     readonly property color historyGrid: "#1A1A1A"
     readonly property color historyFillDot: "#222222"
-    readonly property color historyCpu: "#ffffff"
-    readonly property color historyGpu: "#8a8a8a"
+    readonly property color historyCpu: "#3b82f6"
+    readonly property color historyGpu: "#22c55e"
     readonly property int historyHeight: 180
     readonly property int historyMinHeight: 180
     readonly property int historyMaxHeight: 360
@@ -116,6 +116,7 @@ QtObject {
     readonly property real stepperIconStroke: 1.5
     readonly property int aboutCopyFade: 120
     readonly property int copyFeedbackMs: 1200
+    readonly property int toastMaxWidth: 560
     readonly property int spinDuration: 120
     readonly property int refreshSpinMs: 120
     readonly property int spinnerSize: 14

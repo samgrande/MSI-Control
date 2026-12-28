@@ -9,10 +9,8 @@ PageScroll {
     property bool copied: false
 
     function copyVersions() {
-        clipboard.text = "App version: " + mcc.appVersion + "\n"
-                         + "EC version: " + (mcc.ecVersion.length > 0 ? mcc.ecVersion : "-") + "\n"
-                         + "EC build: " + (mcc.ecBuild.length > 0 ? mcc.ecBuild : "-") + "\n"
-                         + "Backend: " + mcc.statusText
+        clipboard.text = Strings.versionClipboard(mcc.appVersion, mcc.ecVersion,
+                                                  mcc.ecBuild, !mcc.ecOffline)
         clipboard.selectAll()
         clipboard.copy()
         root.copied = true
@@ -34,7 +32,7 @@ PageScroll {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "A focused hardware controller for MSI laptops."
+                    text: Strings.aboutHeadline
                     color: Theme.text
                     font.family: Theme.fontBodyMedium
                     font.weight: Font.Medium
@@ -44,7 +42,7 @@ PageScroll {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "The interface is built with Qt Quick / QML on top of the existing MSI-EC backend."
+                    text: Strings.aboutSubtitle
                     color: Theme.label
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.aboutSubFontSize
@@ -70,7 +68,7 @@ PageScroll {
                         spacing: Theme.aboutRowGap
                         SectionLabel {
                             Layout.preferredWidth: Theme.aboutLabelWidth
-                            text: "App version"
+                            text: Strings.versionApp
                         }
                         SelectableValue {
                             value: mcc.appVersion
@@ -83,10 +81,10 @@ PageScroll {
                         spacing: Theme.aboutRowGap
                         SectionLabel {
                             Layout.preferredWidth: Theme.aboutLabelWidth
-                            text: "EC version"
+                            text: Strings.versionFirmware
                         }
                         SelectableValue {
-                            value: mcc.ecVersion.length > 0 ? mcc.ecVersion : "-"
+                            value: mcc.ecVersion.length > 0 ? mcc.ecVersion : Strings.dash
                         }
                         Item { Layout.fillWidth: true }
                     }
@@ -96,10 +94,10 @@ PageScroll {
                         spacing: Theme.aboutRowGap
                         SectionLabel {
                             Layout.preferredWidth: Theme.aboutLabelWidth
-                            text: "EC build"
+                            text: Strings.versionBuild
                         }
                         SelectableValue {
-                            value: mcc.ecBuild.length > 0 ? mcc.ecBuild : "-"
+                            value: Strings.formatDate(mcc.ecBuild)
                         }
                         Item { Layout.fillWidth: true }
                     }
@@ -109,10 +107,10 @@ PageScroll {
                         spacing: Theme.aboutRowGap
                         SectionLabel {
                             Layout.preferredWidth: Theme.aboutLabelWidth
-                            text: "Backend"
+                            text: Strings.versionConnection
                         }
                         SelectableValue {
-                            value: mcc.statusText
+                            value: mcc.ecOffline ? Strings.notConnected : Strings.connected
                         }
                         Item { Layout.fillWidth: true }
                     }
@@ -142,7 +140,7 @@ PageScroll {
                     Text {
                         id: copyLabel
                         anchors.centerIn: parent
-                        text: root.copied ? "COPIED" : "COPY"
+                        text: root.copied ? Strings.copiedLabel : Strings.copyLabel
                         color: Theme.text
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.labelFontSize
@@ -178,7 +176,7 @@ PageScroll {
                     spacing: Theme.rowGap
 
                     StepperButton {
-                        text: "Refresh"
+                        text: Strings.refreshLabel
                         primary: true
                         busy: root.refreshing
                         onClicked: {
@@ -190,7 +188,7 @@ PageScroll {
                         }
                     }
                     StepperButton {
-                        text: "Quit"
+                        text: Strings.quitLabel
                         danger: true
                         onClicked: mcc.quitApp()
                     }
@@ -201,13 +199,12 @@ PageScroll {
                         Layout.maximumWidth: Math.max(0, root.width - Theme.cardPad * 2 - Theme.aboutLabelWidth)
                         Layout.alignment: Qt.AlignVCenter
                         horizontalAlignment: Text.AlignRight
-                        text: "No BIOS changes / No EC_SYS write support"
+                        text: Strings.aboutFootnote
                         color: Theme.label
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.noteFontSize
                         font.letterSpacing: Theme.labelLetterSpacing
-                        font.capitalization: Font.AllUppercase
-                        wrapMode: root.windowWidth < 1000 ? Text.WordWrap : Text.NoWrap
+                        wrapMode: Text.WordWrap
                     }
                 }
             }

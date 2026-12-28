@@ -22,7 +22,7 @@ RowLayout {
     Text {
         Layout.preferredWidth: Math.max(Theme.stepperValueMinWidth, implicitWidth)
         horizontalAlignment: Text.AlignHCenter
-        text: root.value + root.suffix
+        text: String(root.value) + root.suffix
         color: Theme.text
         opacity: root.enabled ? 1 : Theme.dimOpacity
         font.family: Theme.fontBody

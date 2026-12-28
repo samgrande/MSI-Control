@@ -4,7 +4,7 @@ import QtQuick.Layouts
 Card {
     id: root
     property string label: ""
-    property string value: "-"
+    property string value: Strings.dash
     property string unit: ""
     property real progress: 0
     property bool accent: false
@@ -20,7 +20,7 @@ Card {
 
         Text {
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.labelLineHeight
+            Layout.preferredHeight: Math.max(1, lineCount) * Theme.labelLineHeight
             verticalAlignment: Text.AlignVCenter
             text: root.label
             color: Theme.label
@@ -28,7 +28,7 @@ Card {
             font.pixelSize: Theme.labelFontSize
             font.letterSpacing: Theme.labelLetterSpacing
             font.capitalization: Font.AllUppercase
-            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
         }
 
         Item { Layout.preferredHeight: Theme.statMarginTop }
@@ -62,7 +62,7 @@ Card {
                     visible: root.unit.length > 0
                     // T2: unit sits on the number's baseline, 6px to its
                     // right, in 13px Space Mono at #8A8A8A. °C is uppercase.
-                    text: root.unit.replace("°c", "°C")
+                    text: root.unit
                     color: Theme.unitColor
                     font.family: Theme.fontMono
                     font.weight: Font.Normal

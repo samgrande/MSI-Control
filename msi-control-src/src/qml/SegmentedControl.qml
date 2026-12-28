@@ -397,9 +397,7 @@ Rectangle {
                 width: Math.max(0, pill.width - root.itemPadH * 2)
                 text: pill.modelData
                 horizontalAlignment: Text.AlignHCenter
-                wrapMode: root.allowWrap || root.gridMode ? Text.WordWrap : Text.NoWrap
-                elide: root.allowWrap || root.gridMode || root.contentSized ? Text.ElideNone
-                                                                             : Text.ElideRight
+                wrapMode: Text.WordWrap
                 color: {
                     if (root.disabledOutline)
                         return pill.isActive ? Theme.muted : Theme.disabledText

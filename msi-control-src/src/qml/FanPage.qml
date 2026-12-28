@@ -72,7 +72,7 @@ PageScroll {
                 Text {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    text: "Enable custom curve"
+                    text: Strings.fanCurveLabel
                     color: Theme.text
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.rowTitleFontSize
@@ -84,7 +84,7 @@ PageScroll {
                 SubLabel {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    text: "Advanced mode writes all fan breakpoints to the EC"
+                    text: Strings.fanCurveDetail
                     wrapMode: Text.WordWrap
                 }
             }
@@ -93,12 +93,12 @@ PageScroll {
                 spacing: Theme.rowGap
 
                 StepperButton {
-                    text: "Reset"
+                    text: Strings.fanCurveReset
                     enabled: mcc.advancedFanUiEnabled && mcc.fanCurveDirty
                     onClicked: mcc.resetFanCurve()
                 }
                 StepperButton {
-                    text: "Apply curve"
+                    text: Strings.fanCurveApply
                     primary: true
                     enabled: mcc.advancedFanUiEnabled && mcc.fanCurveDirty
                     onClicked: mcc.applyFanCurve()
@@ -132,7 +132,7 @@ PageScroll {
 
                     SegmentedControl {
                         Layout.preferredWidth: Theme.fanSegWidth
-                        items: ["CPU fan", "GPU fan"]
+                        items: [Strings.fanCpuTab, Strings.fanGpuTab]
                         currentIndex: root.fanIsGpu ? 1 : 0
                         onActivated: (index) => {
                             if (index === 0 || mcc.gpuFanAvailable)
@@ -142,8 +142,7 @@ PageScroll {
 
                     SectionLabel {
                         Layout.alignment: Qt.AlignVCenter
-                        text: "Mode · " + mcc.fanModeText
-                        elide: Text.ElideRight
+                        text: Strings.fanModeSummary(mcc.advancedFanEnabled)
                     }
                 }
 
@@ -152,8 +151,14 @@ PageScroll {
                 Text {
                     Layout.alignment: Qt.AlignVCenter
                     text: root.fanIsGpu
-                          ? (mcc.gpuFanAvailable ? mcc.fan2RpmText : "GPU fan unavailable")
-                          : mcc.fan1RpmText
+                          ? (mcc.gpuFanAvailable
+                             ? (mcc.fan2Rpm < 0 ? Strings.dash
+                                                : (mcc.fan2Rpm === 0 ? Strings.offState
+                                                                     : Strings.rpm(mcc.fan2Rpm)))
+                             : Strings.fanUnavailable)
+                          : (mcc.fan1Rpm < 0 ? Strings.dash
+                                             : (mcc.fan1Rpm === 0 ? Strings.offState
+                                                                  : Strings.rpm(mcc.fan1Rpm)))
                     color: Theme.text
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.rowTitleFontSize
@@ -190,7 +195,7 @@ PageScroll {
                         Text {
                             x: 0
                             y: parent.lineY - Theme.labelLineHeight / 2
-                            text: parent.modelData + "%"
+                            text: Strings.percent(parent.modelData)
                             color: Theme.label
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.labelFontSize
@@ -222,9 +227,11 @@ PageScroll {
                             tempEditable: fanBar.index > 0
                             tempLabel: fanBar.index === 0
                                        ? (root.temps.length > 0
-                                          ? "<" + root.temps[0] + "°C" : "<—")
+                                          ? Strings.temperatureBelow(root.temps[0])
+                                          : Strings.dash)
                                        : ((fanBar.index - 1) < root.temps.length
-                                          ? root.temps[fanBar.index - 1] + "°C" : "—")
+                                          ? Strings.temperature(root.temps[fanBar.index - 1])
+                                          : Strings.dash)
                             value: fanBar.index < root.speeds.length ? root.speeds[fanBar.index] : 0
                             temp: fanBar.index > 0 && (fanBar.index - 1) < root.temps.length
                                   ? root.temps[fanBar.index - 1]
@@ -274,7 +281,7 @@ PageScroll {
                     Text {
                         id: tipLabel
                         anchors.centerIn: parent
-                        text: "Enable custom curve to edit"
+                        text: Strings.fanEditTip
                         color: Theme.text
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.labelFontSize

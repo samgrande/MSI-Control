@@ -35,7 +35,7 @@ PageScroll {
 
                     SectionLabel {
                         Layout.alignment: Qt.AlignVCenter
-                        text: "Brightness"
+                        text: Strings.kbBrightnessSection
                     }
                     Item { Layout.fillWidth: true }
                     Text {
@@ -43,9 +43,8 @@ PageScroll {
                         Layout.preferredHeight: Math.max(1, lineCount) * lineHeight
                         topPadding: -Math.round(Theme.kbBrightnessBigFontSize * Theme.displayHalfLeading)
                         bottomPadding: Math.round(Theme.kbBrightnessBigFontSize * Theme.displayHalfLeading)
-                        text: mcc.keyboardBrightness === 0
-                              ? "OFF"
-                              : "LEVEL " + mcc.keyboardBrightness
+                        text: Strings.keyboardLevelLabel(mcc.keyboardBrightness,
+                                                         Theme.kbBrightnessLevels + 1)
                         color: Theme.text
                         font.family: Theme.fontDisplay
                         font.weight: Font.Black
@@ -69,7 +68,7 @@ PageScroll {
 
                     SectionLabel {
                         Layout.alignment: Qt.AlignVCenter
-                        text: "Mode"
+                        text: Strings.kbModeSection
                     }
                     Item { Layout.fillWidth: true }
                     // K1: single-line items with 16px horizontal padding and
@@ -81,7 +80,7 @@ PageScroll {
                         horizontalPadding: 16
                         contentSized: true
                         preserveSelection: true
-                        items: ["Always on", "Auto off"]
+                        items: Strings.kbModes
                         currentIndex: mcc.keyboardBacklightMode
                         enabled: mcc.keyboardBacklightModeSupported
                                  && mcc.keyboardBrightness > 0
@@ -96,7 +95,7 @@ PageScroll {
 
                     SectionLabel {
                         Layout.fillWidth: true
-                        text: "Backlight preview"
+                        text: Strings.kbPreviewSection
                     }
 
                     Item {
@@ -147,14 +146,14 @@ PageScroll {
                     Layout.topMargin: -Theme.keyboardCardGap + Theme.kbModeMessageGap
                     visible: mcc.keyboardBacklightModeSupported
                              && mcc.keyboardBrightness === 0
-                    text: "Turn on the backlight to change mode"
+                    text: Strings.kbTurnOnNote
                     color: Theme.label
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.labelFontSize
                     font.letterSpacing: Theme.sublabelLetterSpacing
                     lineHeightMode: Text.FixedHeight
                     lineHeight: Theme.labelLineHeight
-                    Layout.preferredHeight: Theme.labelLineHeight
+                    Layout.preferredHeight: Math.max(1, lineCount) * Theme.labelLineHeight
                     wrapMode: Text.WordWrap
                 }
 
@@ -169,7 +168,7 @@ PageScroll {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.rsMarginTop
                     visible: !mcc.keyboardBacklightSupported
-                    text: "Keyboard backlight control is not available on this device."
+                    text: Strings.kbUnsupported
                     color: Theme.label
                     font.pixelSize: Theme.kbNoteFontSize
                     wrapMode: Text.WordWrap
@@ -190,8 +189,7 @@ PageScroll {
 
                 SectionLabel {
                     Layout.fillWidth: true
-                    text: "EC status"
-                    elide: Text.ElideRight
+                    text: Strings.kbStatusSection
                 }
 
                 Text {
@@ -200,7 +198,7 @@ PageScroll {
                     Layout.preferredHeight: Math.max(1, lineCount) * lineHeight
                     topPadding: -Math.round(root.ecDisplaySize * Theme.displayHalfLeading)
                     bottomPadding: Math.round(root.ecDisplaySize * Theme.displayHalfLeading)
-                    text: mcc.msiEcLoaded ? "MSI-EC\nLOADED" : "EC_SYS\nFALLBACK"
+                    text: mcc.msiEcLoaded ? Strings.kbStatusFull : Strings.kbStatusBasic
                     color: Theme.text
                     font.family: Theme.fontDisplay
                     font.weight: Font.Black
@@ -212,7 +210,7 @@ PageScroll {
                 SubLabel {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.rsMarginTop
-                    text: "The controller reads and writes fan, battery and thermal settings through the embedded controller."
+                    text: Strings.kbStatusDescription
                     color: Theme.label
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.kbNoteFontSize
@@ -224,13 +222,13 @@ PageScroll {
                 SubLabel {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.rsMarginTop
-                    text: "EC " + (mcc.ecVersion.length > 0 ? mcc.ecVersion : "-")
+                    text: Strings.firmwareVersionLine(mcc.ecVersion)
                 }
 
                 SubLabel {
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.rsMarginTop
-                    text: mcc.ecBuild.length > 0 ? mcc.ecBuild : "-"
+                    text: Strings.firmwareDateLine(mcc.ecBuild)
                 }
             }
         }

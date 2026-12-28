@@ -1,9 +1,18 @@
 import QtQuick
+import QtQuick.Controls
 
 Rectangle {
     id: root
-    property string text: "MSI-EC"
+    property string text: ""
     property bool offline: false
+
+    HoverHandler {
+        id: hover
+    }
+
+    ToolTip.visible: hover.hovered
+    ToolTip.delay: 400
+    ToolTip.text: root.offline ? Strings.notConnectedTooltip : Strings.connectedTooltip
 
     radius: Theme.pillRadius
     color: "transparent"

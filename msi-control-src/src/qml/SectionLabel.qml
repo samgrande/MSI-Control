@@ -11,5 +11,6 @@ Text {
     // it keeps stacked label blocks on the reference grid.
     lineHeightMode: Text.FixedHeight
     lineHeight: Theme.labelLineHeight
-    Layout.preferredHeight: Theme.labelLineHeight
+    wrapMode: Text.WordWrap
+    Layout.preferredHeight: Math.max(1, lineCount) * Theme.labelLineHeight
 }

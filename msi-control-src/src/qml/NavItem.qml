@@ -55,7 +55,7 @@ Rectangle {
             font.family: root.active ? Theme.fontBodyMedium : Theme.fontBody
             font.weight: root.active ? Font.Medium : Font.Normal
             font.pixelSize: Theme.bodyFontSize
-            elide: Text.ElideRight
+            wrapMode: Text.WordWrap
             lineHeightMode: Text.FixedHeight
             lineHeight: Theme.bodyLineHeight
             Behavior on color { ColorAnimation { duration: Theme.animDuration; easing.type: Easing.OutCubic } }

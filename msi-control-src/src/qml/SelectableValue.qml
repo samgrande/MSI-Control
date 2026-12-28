@@ -4,7 +4,7 @@ import QtQuick.Layouts
 // A3: read-only version value that can be selected with the mouse.
 TextEdit {
     id: root
-    property string value: "-"
+    property string value: Strings.dash
     property bool copyHovered: false
 
     readOnly: true
@@ -18,7 +18,7 @@ TextEdit {
     font.family: Theme.fontMono
     font.pixelSize: Theme.aboutValueFontSize
     padding: 0
-    wrapMode: TextEdit.NoWrap
+    wrapMode: TextEdit.Wrap
     verticalAlignment: TextEdit.AlignVCenter
-    Layout.preferredHeight: Theme.aboutValueLineHeight
+    Layout.preferredHeight: Math.max(Theme.aboutValueLineHeight, implicitHeight)
 }

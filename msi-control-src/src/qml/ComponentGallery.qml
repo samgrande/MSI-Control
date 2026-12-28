@@ -48,7 +48,7 @@ Rectangle {
                 Text {
                     Layout.leftMargin: Theme.logoMarginLeft
                     Layout.bottomMargin: Theme.logoMarginBottom
-                    text: "COMPONENT\nGALLERY"
+                    text: Strings.galleryBrand
                     color: Theme.text
                     font.family: Theme.fontDisplay
                     font.weight: Font.Black
@@ -60,7 +60,7 @@ Rectangle {
                 Text {
                     Layout.leftMargin: Theme.logoMarginLeft
                     Layout.bottomMargin: Theme.subMarginBottom
-                    text: "NAV / STATUS"
+                    text: Strings.galleryNavSubtitle
                     color: Theme.label
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.labelFontSize
@@ -69,25 +69,25 @@ Rectangle {
 
                 NavItem {
                     Layout.fillWidth: true
-                    text: "Selected"
+                    text: Strings.gallerySelected
                     active: galleryRoot.activeNav === 0
                     onClicked: galleryRoot.activeNav = 0
                 }
                 NavItem {
                     Layout.fillWidth: true
-                    text: "Unselected"
+                    text: Strings.galleryUnselected
                     active: galleryRoot.activeNav === 1
                     onClicked: galleryRoot.activeNav = 1
                 }
                 NavItem {
                     Layout.fillWidth: true
-                    text: "Disabled"
+                    text: Strings.galleryDisabled
                     active: false
                     enabled: false
                 }
                 NavItem {
                     Layout.fillWidth: true
-                    text: "Disabled active"
+                    text: Strings.galleryDisabledActive
                     active: true
                     enabled: false
                 }
@@ -96,7 +96,7 @@ Rectangle {
 
                 Text {
                     Layout.leftMargin: Theme.logoMarginLeft
-                    text: "STATUS CHIP"
+                    text: Strings.galleryStatusChipSection
                     color: Theme.label
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.labelFontSize
@@ -105,12 +105,12 @@ Rectangle {
 
                 StatusChip {
                     Layout.fillWidth: true
-                    text: "MSI-EC"
+                    text: Strings.connected
                     offline: false
                 }
                 StatusChip {
                     Layout.fillWidth: true
-                    text: "EC OFFLINE"
+                    text: Strings.notConnected
                     offline: true
                 }
             }
@@ -129,14 +129,14 @@ Rectangle {
             ColumnLayout {
                 spacing: Theme.rsMarginTop
                 Text {
-                    text: "THEME / DOTO + SPACE GROTESK + SPACE MONO"
+                    text: Strings.galleryThemeLine
                     color: Theme.label
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.labelFontSize
                     font.letterSpacing: Theme.labelLetterSpacing
                 }
                 Text {
-                    text: "Design System"
+                    text: Strings.galleryDesignSystem
                     color: Theme.text
                     font.family: Theme.fontDisplay
                     font.weight: Font.Black
@@ -152,30 +152,30 @@ Rectangle {
 
                 StatCard {
                     Layout.fillWidth: true
-                    label: "CPU TEMP (HOT)"
-                    value: "77"
-                    unit: "°C"
+                    label: Strings.galleryStatHot
+                    value: String(77)
+                    unit: Strings.celsiusUnit
                     progress: 0.77
                     accent: true
                 }
                 StatCard {
                     Layout.fillWidth: true
-                    label: "GPU TEMP"
-                    value: "67"
-                    unit: "°C"
+                    label: Strings.statGpuTemp
+                    value: String(67)
+                    unit: Strings.celsiusUnit
                     progress: 0.67
                 }
                 StatCard {
                     Layout.fillWidth: true
-                    label: "GPU FAN (OFF)"
-                    value: "OFF"
+                    label: Strings.galleryStatGpuFanOff
+                    value: Strings.offState
                     unit: ""
                     progress: 0
                 }
                 StatCard {
                     Layout.fillWidth: true
-                    label: "UNAVAILABLE"
-                    value: "-"
+                    label: Strings.galleryStatUnavailable
+                    value: Strings.dash
                     unit: ""
                     progress: 0
                     available: false
@@ -202,24 +202,24 @@ Rectangle {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: "SEGMENTED CONTROL (ENABLED / DISABLED)"
+                                text: Strings.gallerySegmentedCaption
                                 color: Theme.label
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.labelFontSize
                                 font.letterSpacing: Theme.labelLetterSpacing
-                                elide: Text.ElideRight
+                                wrapMode: Text.WordWrap
                             }
 
                             SegmentedControl {
                                 Layout.fillWidth: true
-                                items: ["Performance", "Balanced", "Silent", "Super battery"]
+                                items: Strings.powerModes
                                 currentIndex: galleryRoot.activeSeg
                                 onActivated: (i) => galleryRoot.activeSeg = i
                             }
 
                             SegmentedControl {
                                 Layout.fillWidth: true
-                                items: ["Performance", "Balanced", "Silent", "Super battery"]
+                                items: Strings.powerModes
                                 currentIndex: 0
                                 enabled: false
                             }
@@ -241,12 +241,12 @@ Rectangle {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "TOGGLE SWITCH (54X30)"
+                                    text: Strings.galleryToggleCaption
                                     color: Theme.label
                                     font.family: Theme.fontMono
                                     font.pixelSize: Theme.labelFontSize
                                     font.letterSpacing: Theme.labelLetterSpacing
-                                    elide: Text.ElideRight
+                                    wrapMode: Text.WordWrap
                                 }
 
                                 RowLayout {
@@ -254,11 +254,11 @@ Rectangle {
                                     spacing: Theme.rowGap
                                     Text {
                                         Layout.fillWidth: true
-                                        text: "Off / On"
+                                        text: Strings.galleryOffOn
                                         color: Theme.text
                                         font.family: Theme.fontBody
                                         font.pixelSize: Theme.rowTitleFontSize
-                                        elide: Text.ElideRight
+                                        wrapMode: Text.WordWrap
                                     }
                                     ToggleSwitch {
                                         checked: galleryRoot.toggleOffState
@@ -275,11 +275,11 @@ Rectangle {
                                     spacing: Theme.rowGap
                                     Text {
                                         Layout.fillWidth: true
-                                        text: "Disabled"
+                                        text: Strings.galleryDisabled
                                         color: Theme.muted
                                         font.family: Theme.fontBody
                                         font.pixelSize: Theme.rowTitleFontSize
-                                        elide: Text.ElideRight
+                                        wrapMode: Text.WordWrap
                                     }
                                     ToggleSwitch {
                                         checked: false
@@ -305,40 +305,40 @@ Rectangle {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "STEPPER & PILL BUTTONS"
+                                    text: Strings.galleryStepperCaption
                                     color: Theme.label
                                     font.family: Theme.fontMono
                                     font.pixelSize: Theme.labelFontSize
                                     font.letterSpacing: Theme.labelLetterSpacing
-                                    elide: Text.ElideRight
+                                    wrapMode: Text.WordWrap
                                 }
 
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: Theme.navGap
-                                    StepperButton { text: "−" }
-                                    StepperButton { text: "+" }
-                                    StepperButton { text: "Reset" }
+                                    StepperButton { text: Strings.minusSign }
+                                    StepperButton { text: Strings.plusSign }
+                                    StepperButton { text: Strings.fanCurveReset }
                                     Item { Layout.fillWidth: true }
                                 }
 
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: Theme.navGap
-                                    StepperButton { text: "Apply"; primary: true }
-                                    StepperButton { text: "Off"; enabled: false }
-                                    StepperButton { text: "Off"; primary: true; enabled: false }
+                                    StepperButton { text: Strings.galleryApply; primary: true }
+                                    StepperButton { text: Strings.offState; enabled: false }
+                                    StepperButton { text: Strings.offState; primary: true; enabled: false }
                                     Item { Layout.fillWidth: true }
                                 }
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: "DOTBAR (0 / 60 / 85%)"
+                                    text: Strings.galleryDotbarCaption
                                     color: Theme.label
                                     font.family: Theme.fontMono
                                     font.pixelSize: Theme.labelFontSize
                                     font.letterSpacing: Theme.labelLetterSpacing
-                                    elide: Text.ElideRight
+                                    wrapMode: Text.WordWrap
                                 }
                                 DotBar { Layout.fillWidth: true; progress: 0.0 }
                                 DotBar { Layout.fillWidth: true; progress: 0.60 }
@@ -360,12 +360,12 @@ Rectangle {
 
                         Text {
                             Layout.fillWidth: true
-                            text: "FAN SLIDER (<135 / >=135 / OFF)"
+                            text: Strings.galleryFanSliderCaption
                             color: Theme.label
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.labelFontSize
                             font.letterSpacing: Theme.labelLetterSpacing
-                            elide: Text.ElideRight
+                            wrapMode: Text.WordWrap
                         }
 
                         RowLayout {
@@ -376,35 +376,35 @@ Rectangle {
                             FanSlider {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                tempLabel: "<45°"
+                                tempLabel: Strings.temperatureBelow(45)
                                 value: galleryRoot.fanLow
                                 onMoved: (v) => galleryRoot.fanLow = v
                             }
                             FanSlider {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                tempLabel: "60°"
+                                tempLabel: Strings.temperature(60)
                                 value: galleryRoot.fanMid
                                 onMoved: (v) => galleryRoot.fanMid = v
                             }
                             FanSlider {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                tempLabel: "75°"
+                                tempLabel: Strings.temperature(75)
                                 value: galleryRoot.fanHot
                                 onMoved: (v) => galleryRoot.fanHot = v
                             }
                             FanSlider {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                tempLabel: "82°"
+                                tempLabel: Strings.temperature(82)
                                 value: galleryRoot.fanMax
                                 onMoved: (v) => galleryRoot.fanMax = v
                             }
                             FanSlider {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                tempLabel: "OFF"
+                                tempLabel: Strings.offState
                                 value: 60
                                 enabled: false
                             }

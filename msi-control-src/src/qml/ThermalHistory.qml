@@ -11,14 +11,9 @@ Card {
 
     readonly property int collectedCount: Math.max(cpuSamples.length, gpuSamples.length)
     readonly property bool collecting: collectedCount < Theme.historyMinSamples
-    readonly property string cpuLegendText: mcc.cpuTemp >= 0
-                                                   ? "CPU " + mcc.cpuTemp + "°C"
-                                                   : "CPU —"
-    readonly property string gpuLegendText: !mcc.gpuTempAvailable
-                                                   ? "GPU —"
-                                                   : (mcc.gpuTemp <= 0
-                                                      ? "GPU OFF"
-                                                      : "GPU " + mcc.gpuTemp + "°C")
+    readonly property string cpuLegendText: Strings.cpuTempLegend(mcc.cpuTemp)
+    readonly property string gpuLegendText: Strings.gpuTempLegend(mcc.gpuTempAvailable,
+                                                                  mcc.gpuTemp)
 
     implicitHeight: Theme.historyHeight
 
@@ -96,7 +91,7 @@ Card {
 
             SectionLabel {
                 Layout.alignment: Qt.AlignVCenter
-                text: "Thermal history"
+                text: Strings.thermalHistoryTitle
             }
 
             Item { Layout.fillWidth: true }
@@ -235,7 +230,7 @@ Card {
                         }
                     }
 
-                    // 2px dots on the 6px grid; CPU white, GPU grey.
+                    // 2px dots on the 6px grid; CPU blue, GPU green.
                     for (let s = 0; s < series.length; ++s) {
                         ctx.fillStyle = series[s].color
                         const samples = series[s].samples
@@ -260,7 +255,7 @@ Card {
                 y: plotArea.plotTop - Theme.labelLineHeight / 2
                 width: Math.max(0, Theme.historyAxisWidth - 6)
                 horizontalAlignment: Text.AlignRight
-                text: Math.round(root.axisMax) + "°C"
+                text: Strings.temperature(Math.round(root.axisMax))
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.historyAxisFontSize
@@ -273,7 +268,7 @@ Card {
                 y: plotArea.lineMid - Theme.labelLineHeight / 2
                 width: Math.max(0, Theme.historyAxisWidth - 6)
                 horizontalAlignment: Text.AlignRight
-                text: Math.round((root.axisMin + root.axisMax) / 2) + "°C"
+                text: Strings.temperature(Math.round((root.axisMin + root.axisMax) / 2))
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.historyAxisFontSize
@@ -286,7 +281,7 @@ Card {
                 y: plotArea.plotBottom - Theme.labelLineHeight / 2
                 width: Math.max(0, Theme.historyAxisWidth - 6)
                 horizontalAlignment: Text.AlignRight
-                text: Math.round(root.axisMin) + "°C"
+                text: Strings.temperature(Math.round(root.axisMin))
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.historyAxisFontSize
@@ -297,7 +292,7 @@ Card {
             Text {
                 anchors.centerIn: parent
                 visible: root.collecting
-                text: "COLLECTING DATA..."
+                text: Strings.collectingData
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.labelFontSize
@@ -317,7 +312,7 @@ Card {
 
             Text {
                 Layout.alignment: Qt.AlignVCenter
-                text: "60S AGO"
+                text: Strings.sixtySecondsAgo
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.labelFontSize
@@ -331,7 +326,7 @@ Card {
             Text {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.rightMargin: Theme.historyAxisRightPad
-                text: "NOW"
+                text: Strings.now
                 color: Theme.label
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.labelFontSize

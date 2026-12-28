@@ -10,7 +10,7 @@ Item {
 
     readonly property string currentLabel: currentIndex >= 0 && currentIndex < items.length
                                            ? items[currentIndex]
-                                           : "-"
+                                           : Strings.dash
 
     implicitWidth: seg.implicitWidth
     implicitHeight: seg.implicitHeight
@@ -38,7 +38,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        height: Theme.bodyLineHeight
+        height: Math.max(Theme.bodyLineHeight, savedRowLayout.implicitHeight)
         opacity: root.enabled ? 0 : Theme.autoDisabledOpacity
         visible: opacity > 0
         Behavior on opacity {
@@ -46,7 +46,9 @@ Item {
         }
 
         RowLayout {
+            id: savedRowLayout
             anchors.left: parent.left
+            anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.autoChoiceGap
 
@@ -59,15 +61,16 @@ Item {
             }
 
             Text {
+                Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
+                Layout.preferredHeight: Math.max(1, lineCount) * Theme.bodyLineHeight
                 text: root.currentLabel
                 color: Theme.text
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.bodyFontSize
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Theme.bodyLineHeight
-                wrapMode: Text.NoWrap
-                elide: Text.ElideRight
+                wrapMode: Text.WordWrap
             }
         }
     }
