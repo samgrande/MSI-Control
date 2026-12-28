@@ -13,11 +13,6 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 option(MCC_UI_PREVIEW
     "Build the Qt Quick UI without the MSI-EC backend (no hardware control)" OFF)
-if(WIN32)
-    # MSI Control talks to msi-ec over the Linux D-Bus system bus. On
-    # Windows only the UI preview build is available; see README.
-    set(MCC_UI_PREVIEW ON)
-endif()
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS
     Qml
@@ -34,6 +29,7 @@ qt_standard_project_setup()
 set(PROJECT_SOURCES
     src/qmlmain.cpp
     src/mcccontroller.cpp src/mcccontroller.h
+    src/devicecheck.cpp src/devicecheck.h
     src/operate.cpp src/operate.h
     src/powermonitor.cpp src/powermonitor.h
     src/helper.cpp src/helper.h
@@ -68,11 +64,6 @@ qt_add_executable(msi-control
     ${PROJECT_SOURCES}
 )
 
-if(WIN32)
-    enable_language(RC)
-    target_sources(msi-control PRIVATE src/msi-control.rc)
-endif()
-
 qt_add_translations(msi-control
     TS_FILES ${TS_FILES}
     LUPDATE_OPTIONS
@@ -97,4 +88,5 @@ else()
 endif()
 
 target_compile_definitions(msi-control PRIVATE
-    MSI_CONTROL_VERSION="${PROJECT_VERSION}")
+    MSI_CONTROL_VERSION="${PROJECT_VERSION}"
+    MCC_PROJECT_ROOT="${CMAKE_SOURCE_DIR}")

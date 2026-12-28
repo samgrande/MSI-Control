@@ -211,6 +211,74 @@ PageScroll {
         }
     }
 
+    Card {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignTop
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: Theme.setupSectionGap
+
+            SectionLabel {
+                Layout.fillWidth: true
+                text: Strings.maintenanceTitle
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: Strings.maintenanceBody
+                color: Theme.muted
+                font.family: Theme.fontBody
+                font.pixelSize: Theme.bodyFontSize
+                lineHeightMode: Text.FixedHeight
+                lineHeight: Theme.setupBodyLineHeight
+                wrapMode: Text.WordWrap
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.setupActionGap
+
+                StepperButton {
+                    text: Strings.openSetup
+                    enabled: !mcc.maintenanceRunning
+                    onClicked: mcc.openSetup()
+                }
+                StepperButton {
+                    text: mcc.maintenanceRunning ? Strings.uninstallRunning : Strings.uninstallButton
+                    danger: true
+                    enabled: !mcc.maintenanceRunning
+                    onClicked: mcc.uninstallAll()
+                }
+                Item { Layout.fillWidth: true }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: mcc.maintenanceRunning || mcc.maintenanceFinished || mcc.maintenanceFailed
+                text: mcc.maintenanceRunning
+                      ? (mcc.maintenanceStatus.length > 0 ? mcc.maintenanceStatus : Strings.uninstallRunning)
+                      : (mcc.maintenanceFailed
+                         ? (mcc.maintenanceStatus.length > 0 ? mcc.maintenanceStatus : Strings.uninstallFailed)
+                         : Strings.uninstallDone)
+                color: mcc.maintenanceFailed ? Theme.accent : Theme.muted
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.labelFontSize
+                font.letterSpacing: Theme.sublabelLetterSpacing
+                lineHeightMode: Text.FixedHeight
+                lineHeight: Theme.labelLineHeight
+                wrapMode: Text.WordWrap
+            }
+
+            LogPanel {
+                Layout.fillWidth: true
+                visible: mcc.maintenanceLog.length > 0
+                title: Strings.maintenanceLogTitle
+                text: mcc.maintenanceLog
+            }
+        }
+    }
+
     // Hidden helper that owns the clipboard copy.
     TextEdit {
         id: clipboard

@@ -297,4 +297,53 @@ QtObject {
     readonly property int stepperValueMinWidth: 56
 
     readonly property int animDuration: 150
+
+    // Device check, setup and maintenance screens
+    readonly property int setupMaxWidth: 980
+    readonly property int setupSectionGap: 14
+    readonly property int setupLabelWidth: 150
+    readonly property int setupRowGap: 12
+    readonly property int setupBodyLineHeight: 20
+    readonly property int featureColumns: 2
+    readonly property int featureRowGap: 10
+    readonly property int featureColumnGap: 32
+    readonly property int featureDotSize: 8
+    readonly property int featureDotTopMargin: 6
+    readonly property color featureDotOn: "#ffffff"
+    readonly property color featureDotOff: "#333333"
+    readonly property int featureLabelGap: 10
+    readonly property int featureFontSize: 14
+    readonly property int featureLineHeight: 19
+    readonly property int bannerPadV: 12
+    readonly property int bannerPadH: 16
+    readonly property int bannerGap: 12
+    readonly property int bannerRadius: 16
+    readonly property color bannerBackground: "#0a0a0a"
+    readonly property color bannerBorder: "#2a2a2a"
+    readonly property int inputHeight: 42
+    readonly property int inputPadH: 14
+    readonly property int inputRadius: 12
+    readonly property int inputBorderWidth: 1
+    readonly property color inputBackground: "#000000"
+    readonly property color inputBorder: "#2a2a2a"
+    readonly property color inputFocusBorder: "#ffffff"
+    readonly property color inputPlaceholder: "#8a8a8a"
+    readonly property int inputTextSize: 14
+    readonly property int inputLineHeight: 19
+    readonly property int logMaxHeight: 200
+    readonly property int logPad: 12
+    readonly property int logRadius: 12
+    readonly property int logFontSize: 11
+    readonly property int logLineHeight: 17
+    readonly property color logBackground: "#000000"
+    readonly property color logText: "#8d8d8d"
+    readonly property int progressLabelGap: 8
+    readonly property int setupActionGap: 12
+    readonly property int setupNoteWidth: 420
+    readonly property int codeBlockPadV: 10
+    readonly property int codeBlockPadH: 12
+    readonly property int codeBlockRadius: 10
+    readonly property int setupCodeFontSize: 12
+    readonly property int setupHeadingGap: 8
+    readonly property int maintenanceGap: 12
 }

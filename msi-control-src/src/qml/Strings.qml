@@ -224,6 +224,161 @@ QtObject {
              + qsTr("Connection: %1").arg(connection)
     }
 
+    // Device check, Unsupported and Setup screens
+    readonly property string deviceCheckEyebrow: qsTr("DEVICE CHECK")
+    readonly property string unsupportedHeading: qsTr("Check your device")
+    readonly property string unsupportedTitleNotMsi: qsTr("MSI Control isn't available for this device")
+    readonly property string unsupportedBodyNotMsi: qsTr("This app only works on MSI laptops. No changes were made to this computer.")
+    readonly property string unsupportedTitleUnlisted: qsTr("This MSI firmware isn't supported yet")
+    readonly property string unsupportedBodyUnlisted: qsTr("This is an MSI laptop, but its EC firmware isn't in the bundled msi-ec allowlist. Installing the driver could fail or behave unpredictably.")
+    readonly property string unsupportedTitleUnreadable: qsTr("We couldn't verify your firmware version")
+    readonly property string unsupportedBodyUnreadable: qsTr("MSI Control only offers installation when the MSI vendor and EC firmware are both confirmed. Find the EC firmware version in BIOS, then enter it below.")
+    readonly property string unverifiedHeading: qsTr("Verify your firmware")
+    readonly property string noInstallNote: qsTr("Installation stays disabled until a supported MSI firmware is confirmed.")
+    readonly property string diagnosticsTitle: qsTr("Diagnostics")
+    readonly property string diagnosticVendor: qsTr("Vendor")
+    readonly property string diagnosticProduct: qsTr("Product")
+    readonly property string diagnosticBoard: qsTr("Board")
+    readonly property string diagnosticBios: qsTr("BIOS")
+    readonly property string diagnosticFirmware: qsTr("EC firmware")
+    readonly property string diagnosticSource: qsTr("Firmware source")
+    readonly property string diagnosticConfig: qsTr("Driver config")
+    readonly property string diagnosticHelper: qsTr("Helper service")
+    readonly property string sourceSysfs: qsTr("Driver sysfs")
+    readonly property string sourceHelper: qsTr("Helper service")
+    readonly property string sourceManual: qsTr("Manual entry")
+    readonly property string sourceNone: qsTr("Not detected")
+    readonly property string helperAvailable: qsTr("Reachable")
+    readonly property string helperUnavailable: qsTr("Not available")
+    readonly property string firmwareNotListed: qsTr("Not in allowlist")
+    readonly property string copyDiagnostics: qsTr("Copy diagnostics")
+    readonly property string diagnosticsCopied: qsTr("Copied")
+    readonly property string requestSupport: qsTr("Request support")
+    readonly property string supportUrlBase: "https://github.com/samgrande/MSI-Control/issues/new"
+    readonly property string manualFirmwareTitle: qsTr("Enter firmware from BIOS")
+    readonly property string manualFirmwareBody: qsTr("Restart and open BIOS setup (usually Del or F2). Find the EC firmware version, for example 14C1EMS1.0, then enter it here.")
+    readonly property string manualFirmwarePlaceholder: qsTr("EC firmware version")
+    readonly property string manualFirmwareButton: qsTr("Check firmware")
+    readonly property string manualFirmwareNote: qsTr("Enter the version shown in BIOS. We'll check it against the bundled driver list before offering installation.")
+    readonly property string manualFirmwareSaved: qsTr("Firmware submitted")
+
+    // Setup screen
+    readonly property string setupEyebrow: qsTr("FIRST-TIME SETUP")
+    readonly property string setupHeading: qsTr("Set up MSI Control")
+    readonly property string setupBackToApp: qsTr("Back to app")
+    readonly property string deviceSupportedTitle: qsTr("Supported MSI laptop")
+    readonly property string deviceSupportedBody: qsTr("Your laptop and EC firmware match the bundled msi-ec driver.")
+    readonly property string deviceReadyBody: qsTr("The msi-ec driver and helper service are already installed.")
+    readonly property string deviceLabelLaptop: qsTr("Laptop")
+    readonly property string deviceLabelBoard: qsTr("Board")
+    readonly property string deviceLabelVendor: qsTr("Vendor")
+    readonly property string deviceLabelBios: qsTr("BIOS")
+    readonly property string deviceLabelFirmware: qsTr("EC firmware")
+    readonly property string deviceLabelConfig: qsTr("Driver config")
+    readonly property string deviceLabelGeneration: qsTr("Generation")
+    readonly property string deviceLabelHelper: qsTr("Helper service")
+    readonly property string helperInstalled: qsTr("Installed")
+    readonly property string helperMissing: qsTr("Not installed")
+    readonly property string featureMatrixTitle: qsTr("Features on this firmware")
+    readonly property string featureSupported: qsTr("Supported")
+    readonly property string featureUnsupported: qsTr("Not available")
+    readonly property var featureKeys: [
+        "power_modes", "super_battery", "fan_modes", "fan_curve",
+        "cooler_boost", "charge_limit", "webcam", "fn_swap",
+        "keyboard_light", "keyboard_light_mode", "cpu_sensors", "gpu_sensors"
+    ]
+    function featureLabel(key) {
+        switch (key) {
+        case "power_modes": return qsTr("Power modes")
+        case "super_battery": return qsTr("Super battery")
+        case "fan_modes": return qsTr("Fan modes")
+        case "fan_curve": return qsTr("Custom fan curve")
+        case "cooler_boost": return qsTr("Cooler Boost")
+        case "charge_limit": return qsTr("Battery charge limit")
+        case "webcam": return qsTr("Camera toggle")
+        case "fn_swap": return qsTr("Fn / Super key swap")
+        case "keyboard_light": return qsTr("Keyboard backlight")
+        case "keyboard_light_mode": return qsTr("Keyboard light mode")
+        case "cpu_sensors": return qsTr("Processor sensors")
+        case "gpu_sensors": return qsTr("Graphics sensors")
+        default: return key
+        }
+    }
+    readonly property string whatInstallsTitle: qsTr("What gets installed")
+    readonly property string whatInstallsDriver: qsTr("Bundled msi-ec kernel driver, built for your current kernel through DKMS.")
+    readonly property string whatInstallsHelper: qsTr("Privileged helper service and D-Bus rules that let the app talk to the driver.")
+    readonly property string whatInstallsAdmin: qsTr("You'll be asked for your administrator password. No BIOS settings are changed.")
+    readonly property string whatInstallsReboot: qsTr("If the driver needs Secure Boot approval first, you may need to enroll a MOK key and reboot.")
+    readonly property string installNow: qsTr("Install driver and helper")
+    readonly property string installRetry: qsTr("Try again")
+    readonly property string notNow: qsTr("Not now (read-only)")
+    readonly property string installRunningTitle: qsTr("Installing...")
+    readonly property string installProgressLabel: qsTr("Current step")
+    readonly property string installFinishedTitle: qsTr("Installation finished")
+    readonly property string installFinishedBody: qsTr("The driver and helper were installed. If setup still appears, reboot once and open MSI Control again.")
+    readonly property string installFailedTitle: qsTr("Installation failed")
+    readonly property string installLogTitle: qsTr("Install log")
+    readonly property string maintenanceLogTitle: qsTr("Removal log")
+    readonly property string copyLog: qsTr("Copy log")
+    readonly property string copyLogCopied: qsTr("Copied")
+    readonly property string recheck: qsTr("Check again")
+    readonly property string openSetup: qsTr("Setup & driver")
+    readonly property string readOnlyBanner: qsTr("Setup isn't finished. MSI Control is in read-only mode until the driver and helper are installed.")
+    readonly property string readOnlyBannerAction: qsTr("Set up")
+    readonly property string secureBootTitle: qsTr("Secure Boot and MOK")
+    readonly property string secureBootBody: qsTr("If Secure Boot is on, the kernel may reject the newly built module. On Debian/Ubuntu, import the DKMS signing key, reboot, and enroll it in the MOK manager. Alternatively, disable Secure Boot in BIOS.")
+    readonly property string secureBootCommand: qsTr("sudo mokutil --import /var/lib/dkms/mok.pub")
+    readonly property string secureBootCheck: qsTr("Check the current state with: mokutil --sb-state")
+
+    // About maintenance
+    readonly property string maintenanceTitle: qsTr("Driver and helper")
+    readonly property string maintenanceBody: qsTr("Remove the bundled msi-ec DKMS module, helper service and D-Bus rules. This does not delete the AppImage file itself.")
+    readonly property string uninstallButton: qsTr("Remove driver and helper")
+    readonly property string uninstallRunning: qsTr("Removing...")
+    readonly property string uninstallDone: qsTr("Driver and helper were removed.")
+    readonly property string uninstallFailed: qsTr("Removal failed.")
+
+    function sourceLabel(source) {
+        switch (source) {
+        case "sysfs": return sourceSysfs
+        case "helper": return sourceHelper
+        case "manual": return sourceManual
+        default: return sourceNone
+        }
+    }
+
+    function supportRequestUrl(vendor, product, board, bios, firmware) {
+        const title = qsTr("Support request: %1").arg(product.length > 0 ? product : qsTr("MSI laptop"))
+        const body = qsTr("Vendor: %1").arg(vendor) + "\n"
+                   + qsTr("Product: %1").arg(product) + "\n"
+                   + qsTr("Board: %1").arg(board) + "\n"
+                   + qsTr("BIOS: %1").arg(bios) + "\n"
+                   + qsTr("EC firmware: %1").arg(firmware.length > 0 ? firmware : dash)
+        return supportUrlBase + "?labels=support&title=" + encodeURIComponent(title)
+               + "&body=" + encodeURIComponent(body)
+    }
+
+    function diagnosticsClipboard(appVersion, vendor, product, board, bios, firmware, source, helperReady) {
+        return qsTr("Vendor: %1").arg(vendor.length > 0 ? vendor : dash) + "\n"
+             + qsTr("Product: %1").arg(product.length > 0 ? product : dash) + "\n"
+             + qsTr("Board: %1").arg(board.length > 0 ? board : dash) + "\n"
+             + qsTr("BIOS: %1").arg(bios.length > 0 ? bios : dash) + "\n"
+             + qsTr("EC firmware: %1").arg(firmware.length > 0 ? firmware : dash) + "\n"
+             + qsTr("Firmware source: %1").arg(sourceLabel(source)) + "\n"
+             + qsTr("Helper service: %1").arg(helperReady ? helperAvailable : helperUnavailable) + "\n"
+             + qsTr("App version: %1").arg(appVersion)
+    }
+
+    function firmwareValue(value) {
+        return value.length > 0 ? value : dash
+    }
+
+    function firmwareConfigValue(config, generation) {
+        if (config.length === 0)
+            return dash
+        return generation.length > 0 ? qsTr("%1 · %2").arg(config).arg(generation) : config
+    }
+
     // Component gallery (developer showcase)
     readonly property string galleryBrand: qsTr("COMPONENT\nGALLERY")
     readonly property string galleryNavSubtitle: qsTr("NAV / STATUS")

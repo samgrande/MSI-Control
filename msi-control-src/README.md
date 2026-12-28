@@ -3,8 +3,8 @@
 Qt Quick (QML) frontend for the MSI embedded controller, talking to the
 `msi-ec` kernel driver through a privileged D-Bus helper.
 
-See the [repository README](../README.md) for installation and the Windows UI
-preview. This file covers development.
+See the [repository README](../README.md) for installation. This file
+covers development.
 
 ## Layout
 
@@ -12,6 +12,7 @@ preview. This file covers development.
 src/main.cpp, mainwindow.*   Legacy Qt Widgets frontend (not built)
 src/qmlmain.cpp              QML entry point, screenshots/selftests
 src/mcccontroller.*          QML-facing controller (properties + invokables)
+src/devicecheck.*            DMI/EC firmware allowlist check and feature matrix
 src/operate.*                High-level EC operations and probing
 src/helper.*                 Client for the privileged helper (D-Bus)
 src/msi-ec_helper.*          msi-ec sysfs/D-Bus client
@@ -24,7 +25,8 @@ src/qml/                     QML pages and components
   PageScroll.qml             Shared scrolling page wrapper
   Card.qml, StatCard.qml, DotBar.qml, SegmentedControl.qml, ...
   OverviewPage.qml, BatteryPage.qml, FanPage.qml, KeyboardPage.qml, AboutPage.qml
-resources/                   desktop entry, AppStream metadata, icon
+  SetupPage.qml, UnsupportedPage.qml   first-run device check/setup screens
+resources/                   desktop entry, AppStream metadata, icon, allowed-firmware.txt
 ```
 
 ## Build
@@ -62,7 +64,27 @@ MCC_SCREENSHOT_TAB=3 MCC_SCREENSHOT_SIZE=1200x760 \
 
 Tabs: 0 Overview, 1 Battery, 2 Fan control, 3 Keyboard, 4 About.
 
+`MCC_FORCE_STATE=unsupported|setup|unlisted|unverified|normal` forces a
+device-check state for screenshots and smoke tests without matching hardware.
+
 `MCC_SELFTEST=kb|kbmode|toggles|modes` exercises write paths and exits.
+
+## Device check and installer integration
+
+`src/devicecheck.*` reads `/sys/class/dmi/id/*` and the EC firmware version
+from `/sys/devices/platform/msi-ec/fw_version`, the privileged helper's
+`getFWVersion`/`getData` D-Bus methods, or a firmware string entered manually
+from BIOS. Firmware is truncated to the first 10 characters and matched
+against `resources/allowed-firmware.txt`, generated from `msi-ec/msi-ec.c`
+by `packaging/linux/generate_allowed_firmware.py`.
+
+The QML controller runs `$APPDIR/usr/share/msi-control/install-all.sh` through
+`pkexec` on supported machines and parses `STEP:`, `DONE` and `FAIL:` lines
+from stdout. About exposes `uninstall-all.sh` through the same mechanism.
+
+Build the AppImage with `packaging/linux/build-appimage.sh`; smoke-test it with
+`packaging/linux/smoke-test-appimage.sh` (five tabs plus forced Setup and
+Unsupported states).
 
 ## Translations
 

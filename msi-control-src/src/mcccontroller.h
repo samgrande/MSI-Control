@@ -2,9 +2,11 @@
 #ifndef MCCCONTROLLER_H
 #define MCCCONTROLLER_H
 
+#include "devicecheck.h"
 #include "operate.h"
 #include "powermonitor.h"
 #include <QObject>
+#include <QProcess>
 #include <QTimer>
 #include <QVector>
 
@@ -68,6 +70,39 @@ class MccController : public QObject {
 
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
 
+    Q_PROPERTY(QString deviceState READ deviceState NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceReason READ deviceReason NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceVendor READ deviceVendor NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceProduct READ deviceProduct NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceBoard READ deviceBoard NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceBios READ deviceBios NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceFirmware READ deviceFirmware NOTIFY deviceChanged)
+    Q_PROPERTY(QString firmwareSource READ firmwareSource NOTIFY deviceChanged)
+    Q_PROPERTY(QString firmwareKey READ firmwareKey NOTIFY deviceChanged)
+    Q_PROPERTY(bool isMsiHardware READ isMsiHardware NOTIFY deviceChanged)
+    Q_PROPERTY(bool firmwareVerified READ firmwareVerified NOTIFY deviceChanged)
+    Q_PROPERTY(bool firmwareSupported READ firmwareSupported NOTIFY deviceChanged)
+    Q_PROPERTY(bool helperReachable READ helperReachable NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceConfig READ deviceConfig NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceGeneration READ deviceGeneration NOTIFY deviceChanged)
+    Q_PROPERTY(QVariantMap deviceFeatures READ deviceFeatures NOTIFY deviceChanged)
+    Q_PROPERTY(bool setupRequired READ setupRequired NOTIFY deviceChanged)
+    Q_PROPERTY(bool setupDismissed READ setupDismissed NOTIFY deviceChanged)
+    Q_PROPERTY(bool setupPageActive READ setupPageActive NOTIFY deviceChanged)
+    Q_PROPERTY(QString installCurrentStep READ installCurrentStep NOTIFY installChanged)
+    Q_PROPERTY(QStringList installSteps READ installSteps NOTIFY installChanged)
+    Q_PROPERTY(QString installLog READ installLog NOTIFY installChanged)
+    Q_PROPERTY(bool installRunning READ installRunning NOTIFY installChanged)
+    Q_PROPERTY(bool installFailed READ installFailed NOTIFY installChanged)
+    Q_PROPERTY(bool installFinished READ installFinished NOTIFY installChanged)
+    Q_PROPERTY(QString installError READ installError NOTIFY installChanged)
+    Q_PROPERTY(double installProgress READ installProgress NOTIFY installChanged)
+    Q_PROPERTY(QString maintenanceLog READ maintenanceLog NOTIFY maintenanceChanged)
+    Q_PROPERTY(bool maintenanceRunning READ maintenanceRunning NOTIFY maintenanceChanged)
+    Q_PROPERTY(bool maintenanceFailed READ maintenanceFailed NOTIFY maintenanceChanged)
+    Q_PROPERTY(bool maintenanceFinished READ maintenanceFinished NOTIFY maintenanceChanged)
+    Q_PROPERTY(QString maintenanceStatus READ maintenanceStatus NOTIFY maintenanceChanged)
+
 public:
     explicit MccController(QObject *parent = nullptr);
     ~MccController() override;
@@ -94,6 +129,13 @@ public:
     Q_INVOKABLE void setUserModeOnBattery(int idx);
     Q_INVOKABLE void setUserModeOnCharger(int idx);
     Q_INVOKABLE void quitApp();
+    Q_INVOKABLE void recheckDevice();
+    Q_INVOKABLE void applyManualFirmware(const QString &firmware);
+    Q_INVOKABLE void dismissSetup();
+    Q_INVOKABLE void openSetup();
+    Q_INVOKABLE void closeSetup();
+    Q_INVOKABLE void startInstall();
+    Q_INVOKABLE void uninstallAll();
 
     bool ready() const { return m_ready; }
     bool ecOffline() const { return m_ecOffline; }
@@ -153,6 +195,39 @@ public:
 
     QString appVersion() const;
 
+    QString deviceState() const { return m_device.state; }
+    QString deviceReason() const { return m_device.reason; }
+    QString deviceVendor() const { return m_device.vendor; }
+    QString deviceProduct() const { return m_device.productName; }
+    QString deviceBoard() const { return m_device.boardName; }
+    QString deviceBios() const { return m_device.biosVersion; }
+    QString deviceFirmware() const { return m_device.firmware; }
+    QString firmwareSource() const { return m_device.firmwareSource; }
+    QString firmwareKey() const { return m_device.firmwareKey; }
+    bool isMsiHardware() const { return m_device.isMsi; }
+    bool firmwareVerified() const { return m_device.firmwareVerified; }
+    bool firmwareSupported() const { return m_device.firmwareSupported; }
+    bool helperReachable() const { return m_device.helperReachable; }
+    QString deviceConfig() const { return m_device.config; }
+    QString deviceGeneration() const { return m_device.generation; }
+    QVariantMap deviceFeatures() const { return m_device.features; }
+    bool setupRequired() const { return m_device.state == QStringLiteral("setup"); }
+    bool setupDismissed() const { return m_setupDismissed; }
+    bool setupPageActive() const;
+    QString installCurrentStep() const { return m_installCurrentStep; }
+    QStringList installSteps() const { return m_installSteps; }
+    QString installLog() const { return m_installLog; }
+    bool installRunning() const { return m_installRunning; }
+    bool installFailed() const { return m_installFailed; }
+    bool installFinished() const { return m_installFinished; }
+    QString installError() const { return m_installError; }
+    double installProgress() const;
+    QString maintenanceLog() const { return m_maintenanceLog; }
+    bool maintenanceRunning() const { return m_maintenanceRunning; }
+    bool maintenanceFailed() const { return m_maintenanceFailed; }
+    bool maintenanceFinished() const { return m_maintenanceFinished; }
+    QString maintenanceStatus() const { return m_maintenanceStatus; }
+
 signals:
     void readyChanged();
     void stateChanged();
@@ -168,6 +243,9 @@ signals:
     void advancedFanChanged();
     void fanCurveDirtyChanged();
     void powerSyncChanged();
+    void deviceChanged();
+    void installChanged();
+    void maintenanceChanged();
     void showMessage(const QString &title, const QString &text);
 
 private slots:
@@ -181,6 +259,14 @@ private:
     void loadInitial();
     void recomputeFanCurveDirty();
     void setModeFromProfile(PowerProfile profile);
+    void applyDeviceResult(const DeviceCheckResult &result);
+    void appendInstallLine(const QString &line);
+    void finishInstall(int exitCode, QProcess::ExitStatus exitStatus);
+    void appendMaintenanceLine(const QString &line);
+    void finishMaintenance(int exitCode, QProcess::ExitStatus exitStatus);
+    QString scriptPath(const QString &name) const;
+    void runPrivilegedScript(const QString &script, const QStringList &arguments,
+                             QProcess **processOut, bool install);
 
     Operate m_op;
     PowerMonitor m_pm;
@@ -244,6 +330,29 @@ private:
     int m_umBat = 0;
     int m_umChg = 0;
 
+    DeviceCheck m_deviceCheck;
+    DeviceCheckResult m_device;
+    bool m_setupDismissed = false;
+    bool m_setupOpened = false;
+    bool m_deviceCheckQueued = false;
+
+    QProcess *m_installProcess = nullptr;
+    QString m_installBuffer;
+    QString m_installCurrentStep;
+    QStringList m_installSteps;
+    QString m_installLog;
+    QString m_installError;
+    bool m_installRunning = false;
+    bool m_installFailed = false;
+    bool m_installFinished = false;
+
+    QProcess *m_maintenanceProcess = nullptr;
+    QString m_maintenanceBuffer;
+    QString m_maintenanceLog;
+    QString m_maintenanceStatus;
+    bool m_maintenanceRunning = false;
+    bool m_maintenanceFailed = false;
+    bool m_maintenanceFinished = false;
 };
 
 #endif

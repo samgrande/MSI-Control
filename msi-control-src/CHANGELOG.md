@@ -5,11 +5,24 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - Renamed the application to MSI Control.
-
+- Added a Linux-only release pipeline: a linuxdeploy AppImage with embedded
+  `gh-releases-zsync` update information and `.zsync`, tarball packaging,
+  release workflow on `v*` tags, and AppImage smoke-test screenshots.
+- Added a pre-install device check: MSI DMI vendor + EC firmware allowlist
+  generated from `msi-ec/msi-ec.c`, with Unsupported/Verify screens,
+  diagnostics copy, manual BIOS firmware entry, and support links.
+- Added a Setup screen with firmware feature matrix, plain-language install
+  explanation, `pkexec` one-click driver/helper install with progress and
+  copyable failure log, Secure Boot/MOK guidance, and remembered read-only
+  mode.
+- Merged driver/helper/app installation into `install-all.sh` (root
+  re-verification, DKMS, D-Bus reload, `modprobe`, sysfs check, progress
+  protocol) and added About → Remove driver and helper.
+- Removed Windows packaging, workflow, resources and documentation.
 - Redesigned the interface with Qt Quick/QML, a shared component library,
   `Theme.qml` design tokens, and a responsive 900×600–desktop layout.
-- Added a Windows UI-preview build (`-DMCC_UI_PREVIEW=ON`); hardware control
-  remains Linux-only.
+- Linux-only project; the Qt Quick UI-preview build (`-DMCC_UI_PREVIEW=ON`)
+  remains available for layout work without hardware control.
 - Hardened EC and D-Bus access: bounds-checked EC reads, null-checked helper
   interfaces, and guarded keyboard-backlight addresses.
 - Added Linux build/install/package scripts, a bundled DKMS driver install

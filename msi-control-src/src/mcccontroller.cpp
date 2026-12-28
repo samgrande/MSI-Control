@@ -8,7 +8,12 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QDir>
+#include <QFileInfo>
+#include <QProcess>
 #include <QSettings>
+#include <QStandardPaths>
+#include <QTimer>
 #include <QVariantList>
 #include <algorithm>
 
@@ -51,6 +56,12 @@ MccController::MccController(QObject *parent) : QObject(parent) {
     m_sleepTimer.setInterval(10 * 1000);
     m_lastSleepCheck = QDateTime::currentMSecsSinceEpoch();
 
+    {
+        Settings settings;
+        m_setupDismissed = settings.getValue("Setup/dismissed").toBool();
+    }
+
+    recheckDevice();
     loadInitial();
     m_timer.start();
     m_sleepTimer.start();
@@ -536,4 +547,342 @@ void MccController::onPowerProfileChanged(PowerProfile profile) {
 void MccController::quitApp() {
     m_op.closeHelperApp();
     QCoreApplication::quit();
+}
+
+
+bool MccController::setupPageActive() const {
+    if (m_device.state == QStringLiteral("setup"))
+        return !m_setupDismissed || m_setupOpened;
+    if (m_device.state == QStringLiteral("normal"))
+        return m_setupOpened;
+    return false;
+}
+
+double MccController::installProgress() const {
+    if (m_installFinished)
+        return 1.0;
+    if (!m_installRunning && !m_installFailed)
+        return 0.0;
+    if (m_installFailed)
+        return std::min(0.95, m_installSteps.size() / 10.0);
+    return std::min(0.95, m_installSteps.size() / 10.0);
+}
+
+void MccController::recheckDevice() {
+    const QString forced = qEnvironmentVariable("MCC_FORCE_STATE").trimmed().toLower();
+    Settings settings;
+    const QString manual = settings.getValue("Setup/manualFirmware").toString().trimmed();
+
+    DeviceCheckResult result = m_deviceCheck.run(forced, manual);
+    if (!forced.isEmpty()) {
+        // Forced states are for previews and smoke tests; make sure the
+        // requested state wins over a previously remembered dismissal.
+        if (forced == QStringLiteral("setup") || forced == QStringLiteral("unsupported")
+            || forced == QStringLiteral("unlisted") || forced == QStringLiteral("unverified")
+            || forced == QStringLiteral("normal") || forced == QStringLiteral("supported")) {
+            m_setupDismissed = false;
+            if (forced == QStringLiteral("normal") || forced == QStringLiteral("supported"))
+                m_setupOpened = false;
+        }
+    }
+    applyDeviceResult(result);
+}
+
+void MccController::applyDeviceResult(const DeviceCheckResult &result) {
+    m_device = result;
+    if (m_device.state == QStringLiteral("normal")) {
+        m_setupOpened = false;
+    }
+    emit deviceChanged();
+}
+
+void MccController::applyManualFirmware(const QString &firmware) {
+    const QString cleaned = firmware.trimmed();
+    Settings::setValue("Setup/manualFirmware", cleaned);
+    // A new firmware entry may move an unverified MSI laptop into Setup; show
+    // that screen rather than keeping a stale read-only dismissal.
+    m_setupDismissed = false;
+    Settings::setValue("Setup/dismissed", false);
+    recheckDevice();
+}
+
+void MccController::dismissSetup() {
+    m_setupDismissed = true;
+    m_setupOpened = false;
+    Settings::setValue("Setup/dismissed", true);
+    emit deviceChanged();
+}
+
+void MccController::openSetup() {
+    m_setupOpened = true;
+    emit deviceChanged();
+}
+
+void MccController::closeSetup() {
+    m_setupOpened = false;
+    emit deviceChanged();
+}
+
+QString MccController::scriptPath(const QString &name) const {
+    const QString appDir = qEnvironmentVariable("APPDIR").trimmed();
+    if (!appDir.isEmpty()) {
+        const QString path = appDir + QStringLiteral("/usr/share/msi-control/") + name;
+        if (QFileInfo::exists(path))
+            return path;
+    }
+
+    const QString envPath = qEnvironmentVariable(
+                                name == QStringLiteral("install-all.sh")
+                                    ? "MCC_INSTALL_SCRIPT"
+                                    : "MCC_UNINSTALL_SCRIPT")
+                                .trimmed();
+    if (!envPath.isEmpty() && QFileInfo::exists(envPath))
+        return envPath;
+
+    const QString appPath = QCoreApplication::applicationDirPath();
+    const QStringList candidates = {
+        appPath + QStringLiteral("/../share/msi-control/") + name,
+        appPath + QStringLiteral("/../msi-control-src/scripts/") + name,
+#ifdef MCC_PROJECT_ROOT
+        QStringLiteral(MCC_PROJECT_ROOT "/packaging/linux/") + name,
+        QStringLiteral(MCC_PROJECT_ROOT "/msi-control-src/scripts/") + name,
+#endif
+    };
+    for (const QString &candidate : candidates) {
+        if (QFileInfo::exists(candidate))
+            return QFileInfo(candidate).absoluteFilePath();
+    }
+#ifdef MCC_PROJECT_ROOT
+    return QStringLiteral(MCC_PROJECT_ROOT "/packaging/linux/") + name;
+#else
+    return name;
+#endif
+}
+
+void MccController::runPrivilegedScript(const QString &script, const QStringList &arguments,
+                                         QProcess **processOut, bool install) {
+    const auto failBeforeStart = [&](const QString &message) {
+        if (install) {
+            m_installRunning = false;
+            m_installFailed = true;
+            m_installError = message;
+            m_installLog += message + QLatin1Char('\n');
+            emit installChanged();
+        } else {
+            m_maintenanceRunning = false;
+            m_maintenanceFailed = true;
+            m_maintenanceStatus = message;
+            m_maintenanceLog += message + QLatin1Char('\n');
+            emit maintenanceChanged();
+        }
+    };
+
+    if (!QFileInfo::exists(script)) {
+        failBeforeStart(tr("Install script was not found: %1").arg(script));
+        return;
+    }
+
+    const QString pkexec = QStandardPaths::findExecutable(QStringLiteral("pkexec"));
+    if (pkexec.isEmpty()) {
+        failBeforeStart(tr("pkexec (PolicyKit) is not installed."));
+        return;
+    }
+
+    auto *process = new QProcess(this);
+    *processOut = process;
+    process->setProcessChannelMode(QProcess::SeparateChannels);
+    QStringList pkArgs;
+    pkArgs.append(script);
+    pkArgs.append(arguments);
+
+    QObject::connect(process, &QProcess::readyReadStandardOutput, this, [this, process, install]() {
+        const QString chunk = QString::fromUtf8(process->readAllStandardOutput());
+        QString &buffer = install ? m_installBuffer : m_maintenanceBuffer;
+        buffer += chunk;
+        while (true) {
+            const int newline = buffer.indexOf(QLatin1Char('\n'));
+            if (newline < 0)
+                break;
+            QString line = buffer.left(newline);
+            buffer.remove(0, newline + 1);
+            if (line.endsWith(QLatin1Char('\r')))
+                line.chop(1);
+            if (install)
+                appendInstallLine(line);
+            else
+                appendMaintenanceLine(line);
+        }
+    });
+    QObject::connect(process, &QProcess::readyReadStandardError, this, [this, process, install]() {
+        const QString chunk = QString::fromUtf8(process->readAllStandardError());
+        QString &buffer = install ? m_installBuffer : m_maintenanceBuffer;
+        buffer += chunk;
+        while (true) {
+            const int newline = buffer.indexOf(QLatin1Char('\n'));
+            if (newline < 0)
+                break;
+            QString line = buffer.left(newline);
+            buffer.remove(0, newline + 1);
+            if (line.endsWith(QLatin1Char('\r')))
+                line.chop(1);
+            if (install)
+                appendInstallLine(line);
+            else
+                appendMaintenanceLine(line);
+        }
+    });
+    QObject::connect(process, &QProcess::finished, this,
+                     [this, process, install](int exitCode, QProcess::ExitStatus exitStatus) {
+                         // Flush any trailing output without a newline.
+                         QString &buffer = install ? m_installBuffer : m_maintenanceBuffer;
+                         if (!buffer.isEmpty()) {
+                             const QString line = buffer;
+                             buffer.clear();
+                             if (install)
+                                 appendInstallLine(line);
+                             else
+                                 appendMaintenanceLine(line);
+                         }
+                         if (install)
+                             finishInstall(exitCode, exitStatus);
+                         else
+                             finishMaintenance(exitCode, exitStatus);
+                         process->deleteLater();
+                         if (install)
+                             m_installProcess = nullptr;
+                         else
+                             m_maintenanceProcess = nullptr;
+                     });
+    QObject::connect(process, &QProcess::errorOccurred, this,
+                     [this, process, install](QProcess::ProcessError error) {
+                         if (error != QProcess::FailedToStart)
+                             return;
+                         const QString message = process->errorString();
+                         if (install) {
+                             finishInstall(-1, QProcess::CrashExit);
+                             m_installError = message;
+                             m_installLog += message + QLatin1Char('\n');
+                             emit installChanged();
+                             m_installProcess = nullptr;
+                         } else {
+                             finishMaintenance(-1, QProcess::CrashExit);
+                             m_maintenanceStatus = message;
+                             m_maintenanceLog += message + QLatin1Char('\n');
+                             emit maintenanceChanged();
+                             m_maintenanceProcess = nullptr;
+                         }
+                         process->deleteLater();
+                     });
+
+    process->start(pkexec, pkArgs);
+}
+
+void MccController::startInstall() {
+    if (m_installRunning)
+        return;
+
+    const QString script = scriptPath(QStringLiteral("install-all.sh"));
+    m_installBuffer.clear();
+    m_installCurrentStep.clear();
+    m_installSteps.clear();
+    m_installLog.clear();
+    m_installError.clear();
+    m_installFailed = false;
+    m_installFinished = false;
+    m_installRunning = true;
+    emit installChanged();
+
+    QStringList args;
+    if (m_device.firmwareSource == QStringLiteral("manual") && !m_device.firmwareKey.isEmpty())
+        args << QStringLiteral("--firmware") << m_device.firmwareKey;
+
+    runPrivilegedScript(script, args, &m_installProcess, true);
+}
+
+void MccController::appendInstallLine(const QString &line) {
+    if (line.startsWith(QStringLiteral("STEP:"))) {
+        const QString step = line.mid(5).trimmed();
+        if (!step.isEmpty()) {
+            m_installCurrentStep = step;
+            m_installSteps.append(step);
+        }
+    } else if (line.trimmed() == QStringLiteral("DONE")) {
+        m_installFinished = true;
+    } else if (line.startsWith(QStringLiteral("FAIL:"))) {
+        m_installFailed = true;
+        m_installError = line.mid(5).trimmed();
+    }
+    if (!m_installLog.isEmpty() && !m_installLog.endsWith(QLatin1Char('\n')))
+        m_installLog += QLatin1Char('\n');
+    m_installLog += line;
+    emit installChanged();
+}
+
+void MccController::finishInstall(int exitCode, QProcess::ExitStatus exitStatus) {
+    m_installRunning = false;
+    if (exitStatus != QProcess::NormalExit || exitCode != 0) {
+        if (!m_installFailed) {
+            m_installFailed = true;
+            if (m_installError.isEmpty())
+                m_installError = tr("Install failed (exit code %1).").arg(exitCode);
+        }
+        m_installFinished = false;
+    } else if (!m_installFailed) {
+        m_installFinished = true;
+        m_installError.clear();
+        QTimer::singleShot(600, this, [this]() {
+            if (!m_installRunning)
+                recheckDevice();
+        });
+    }
+    emit installChanged();
+}
+
+void MccController::uninstallAll() {
+    if (m_maintenanceRunning)
+        return;
+
+    const QString script = scriptPath(QStringLiteral("uninstall-all.sh"));
+    m_maintenanceBuffer.clear();
+    m_maintenanceLog.clear();
+    m_maintenanceStatus.clear();
+    m_maintenanceFailed = false;
+    m_maintenanceFinished = false;
+    m_maintenanceRunning = true;
+    emit maintenanceChanged();
+
+    runPrivilegedScript(script, {}, &m_maintenanceProcess, false);
+}
+
+void MccController::appendMaintenanceLine(const QString &line) {
+    if (line.startsWith(QStringLiteral("STEP:"))) {
+        const QString step = line.mid(5).trimmed();
+        if (!step.isEmpty())
+            m_maintenanceStatus = step;
+    } else if (line.startsWith(QStringLiteral("FAIL:"))) {
+        m_maintenanceFailed = true;
+        m_maintenanceStatus = line.mid(5).trimmed();
+    } else if (line.trimmed() == QStringLiteral("DONE")) {
+        m_maintenanceFinished = true;
+    }
+    if (!m_maintenanceLog.isEmpty() && !m_maintenanceLog.endsWith(QLatin1Char('\n')))
+        m_maintenanceLog += QLatin1Char('\n');
+    m_maintenanceLog += line;
+    emit maintenanceChanged();
+}
+
+void MccController::finishMaintenance(int exitCode, QProcess::ExitStatus exitStatus) {
+    m_maintenanceRunning = false;
+    if (exitStatus != QProcess::NormalExit || exitCode != 0) {
+        if (!m_maintenanceFailed) {
+            m_maintenanceFailed = true;
+            if (m_maintenanceStatus.isEmpty())
+                m_maintenanceStatus = tr("Removal failed (exit code %1).").arg(exitCode);
+        }
+        m_maintenanceFinished = false;
+    } else if (!m_maintenanceFailed) {
+        m_maintenanceFinished = true;
+    }
+    emit maintenanceChanged();
+    QTimer::singleShot(600, this, [this]() { recheckDevice(); });
 }

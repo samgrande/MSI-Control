@@ -7,6 +7,8 @@
         <file>FanPage.qml</file>
         <file>KeyboardPage.qml</file>
         <file>AboutPage.qml</file>
+        <file>SetupPage.qml</file>
+        <file>UnsupportedPage.qml</file>
         <file>Theme.qml</file>
         <file>Strings.qml</file>
         <file>PageScroll.qml</file>
@@ -30,6 +32,12 @@
         <file>ToggleRow.qml</file>
         <file>ThermalHistory.qml</file>
         <file>SelectableValue.qml</file>
+        <file>FeatureRow.qml</file>
+        <file>InfoField.qml</file>
+        <file>BulletRow.qml</file>
+        <file>CodeBlock.qml</file>
+        <file>FirmwareField.qml</file>
+        <file>LogPanel.qml</file>
         <file>fonts/Doto-Black.ttf</file>
         <file>fonts/SpaceGrotesk-Regular.ttf</file>
         <file>fonts/SpaceGrotesk-Medium.ttf</file>

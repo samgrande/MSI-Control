@@ -1,4 +1,7 @@
 <RCC>
+    <qresource prefix="/data">
+        <file alias="allowed-firmware.txt">../resources/allowed-firmware.txt</file>
+    </qresource>
     <qresource prefix="/images">
         <file alias="AppIcon">images/msi-control.png</file>
         <file alias="check">images/check.svg</file>

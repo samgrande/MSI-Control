@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Create a portable Linux tarball containing both parts of MSI Control:
-# application, D-Bus helper, bundled msi-ec driver source (installed through
-# DKMS), desktop file, icon and install/uninstall scripts.
+# Create a portable Linux tarball containing the MSI Control app, the
+# privileged D-Bus helper, D-Bus/polkit integration, the bundled msi-ec driver
+# source (installed through DKMS), the allowlist and combined install/uninstall
+# scripts.
 #
 #   ./packaging/linux/build.sh
 #   ./packaging/linux/package.sh
@@ -37,18 +38,22 @@ NAME="MSI-Control-$VERSION-linux-x86_64"
 DIST="$ROOT/dist"
 STAGE="$DIST/$NAME"
 APP="$STAGE/app"
-DRIVER="$STAGE/driver/msi-ec"
+PAYLOAD="$STAGE/usr/share/msi-control"
+DRIVER="$PAYLOAD/driver/msi-ec"
 
 rm -rf "$STAGE" "$DIST/$NAME.tar.gz"
 mkdir -p "$APP" "$DRIVER"
 
 # Application and privileged helper
 install -m755 "$BUILD_DIR/msi-control" "$APP/msi-control"
-install -m755 "$BUILD_DIR/helper/msi-control-helper" "$APP/msi-control-helper"
-strip --strip-unneeded "$APP/msi-control" "$APP/msi-control-helper" 2>/dev/null || true
+install -m755 "$BUILD_DIR/helper/msi-control-helper" "$PAYLOAD/msi-control-helper"
+strip --strip-unneeded "$APP/msi-control" "$PAYLOAD/msi-control-helper" 2>/dev/null || true
 
-install -m644 "$SRC/src/helper/mcontrolcenter-helper.conf" "$APP/mcontrolcenter-helper.conf"
-install -m644 "$SRC/src/helper/mcontrolcenter.helper.service" "$APP/mcontrolcenter.helper.service"
+install -m644 "$SRC/src/helper/mcontrolcenter-helper.conf" "$PAYLOAD/mcontrolcenter-helper.conf"
+install -m644 "$SRC/src/helper/mcontrolcenter.helper.service" "$PAYLOAD/mcontrolcenter.helper.service"
+install -m644 "$ROOT/packaging/linux/io.github.samgrande.MSIControl.policy" \
+    "$PAYLOAD/io.github.samgrande.MSIControl.policy"
+install -m644 "$SRC/resources/allowed-firmware.txt" "$PAYLOAD/allowed-firmware.txt"
 install -m644 "$SRC/resources/msi-control.desktop" "$APP/msi-control.desktop"
 install -m644 "$SRC/resources/msi-control.svg" "$APP/msi-control.svg"
 
@@ -58,10 +63,11 @@ for file in dkms.conf Makefile Makefile.vars msi-ec.c ec_memory_configuration.h 
     install -m644 "$ROOT/msi-ec/$file" "$DRIVER/$file"
 done
 
-# Installer/uninstaller for the combined bundle
+# Combined installer/uninstaller in the shared payload plus root wrappers.
+install -m755 "$ROOT/packaging/linux/install-all.sh" "$PAYLOAD/install-all.sh"
+install -m755 "$ROOT/packaging/linux/uninstall-all.sh" "$PAYLOAD/uninstall-all.sh"
 install -m755 "$SRC/scripts/install.sh" "$STAGE/install.sh"
 install -m755 "$SRC/scripts/uninstall.sh" "$STAGE/uninstall.sh"
-install -m755 "$ROOT/packaging/linux/install-driver.sh" "$STAGE/install-driver.sh"
 install -m644 "$ROOT/LICENSE" "$STAGE/LICENSE"
 install -m644 "$ROOT/README.md" "$STAGE/README.md"
 
@@ -69,4 +75,4 @@ tar -czf "$DIST/$NAME.tar.gz" -C "$DIST" "$NAME"
 rm -rf "$STAGE"
 
 echo "Created $DIST/$NAME.tar.gz"
-echo "Contents: MSI Control app + helper, bundled msi-ec driver, installers"
+echo "Contents: MSI Control app, helper + D-Bus/polkit integration, bundled msi-ec driver, installers"
