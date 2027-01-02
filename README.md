@@ -1,3 +1,5 @@
+<p align="center"><img src="msi-control-src/src/images/msi-control.png" width="128" alt="MSI Control icon"></p>
+
 # MSI Control
 
 A control panel for MSI laptops on Linux: temperatures, fan speeds and
